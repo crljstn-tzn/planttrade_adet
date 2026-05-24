@@ -1,0 +1,3590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Admin Products</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-admin-inbox.css" />
+    <link rel="stylesheet" href="shared-feedback-popup.css" />
+    <script src="shared-admin-auth.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #24512e;
+        --green-800: #2f6a38;
+        --green-700: #4c8b54;
+        --green-500: #86c087;
+        --green-200: #d8f0c9;
+        --green-100: #eaf8dd;
+        --cream-50: #f8f9dc;
+        --cream-100: #f2f5d0;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-strong: #ffffff;
+        --text-900: #254129;
+        --text-700: #59725e;
+        --line: rgba(61, 103, 66, 0.18);
+        --shadow: 0 20px 38px rgba(36, 62, 31, 0.12);
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(circle at top right, rgba(203, 239, 184, 0.9), transparent 30%),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0 1.25rem 1.25rem 0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1.25rem);
+        margin-top: 0;
+        padding: 1.45rem 1.1rem;
+        border-radius: 0 0 26px 0;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(232, 246, 214, 0.92) 24%, rgba(49, 103, 58, 0.96) 100%);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -18% -10%;
+        height: 240px;
+        background: radial-gradient(circle, rgba(171, 219, 158, 0.16), transparent 65%);
+        pointer-events: none;
+      }
+
+      .sidebar-brand {
+        padding: 0.95rem 0.9rem 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      .brand-mark img {
+        width: min(100%, 170px);
+        height: auto;
+        display: block;
+      }
+
+      .brand-copy small {
+        display: block;
+        margin-top: 0.2rem;
+        color: #66816a;
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+
+      .admin-label {
+        margin-top: 1rem;
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 2rem;
+      }
+
+      .sidebar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 50px;
+        padding: 0.85rem 1rem;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--green-900);
+        text-align: left;
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+      }
+
+      .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-link:hover {
+        transform: translateX(2px);
+      }
+
+      .sidebar-link.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 20px rgba(31, 66, 39, 0.18);
+      }
+
+      .dashboard-main {
+        padding: 1.45rem 0 1.2rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .topbar h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1;
+      }
+
+      .topbar p {
+        margin-top: 0.45rem;
+        color: var(--text-700);
+        font-size: 1rem;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--green-900);
+        box-shadow: 0 10px 22px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .icon-circle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .admin-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .admin-pill img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        object-fit: cover;
+      }
+
+      .admin-meta {
+        text-align: left;
+        line-height: 1.1;
+      }
+
+      .admin-meta strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .admin-meta span {
+        color: var(--text-700);
+        font-size: 0.83rem;
+      }
+
+      .admin-pill svg {
+        width: 16px;
+        height: 16px;
+        color: var(--text-700);
+      }
+
+      .catalog {
+        margin-top: 2rem;
+      }
+
+      .tab-strip {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0;
+        padding: 0.4rem;
+        border-radius: 18px;
+        background: linear-gradient(180deg, rgba(209, 241, 187, 0.95), rgba(198, 236, 172, 0.9));
+        border: 2px solid rgba(77, 129, 78, 0.34);
+        box-shadow: 0 14px 28px rgba(46, 82, 35, 0.08);
+      }
+
+      .tab-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        min-height: 52px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--green-900);
+        font-size: 0.98rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      }
+
+      .tab-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .tab-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .tab-btn.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 22px rgba(31, 66, 39, 0.18);
+      }
+
+      .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.8rem;
+        margin-top: 2rem;
+      }
+
+      .add-action-wrap {
+        position: relative;
+        display: inline-flex;
+        justify-content: flex-end;
+      }
+
+      .search-wrap {
+        position: relative;
+        width: min(100%, 360px);
+      }
+
+      .search-wrap input {
+        width: 100%;
+        min-height: 48px;
+        padding: 0.8rem 3rem 0.8rem 1rem;
+        border: 2px solid rgba(77, 129, 78, 0.28);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-900);
+      }
+
+      .search-wrap input::placeholder {
+        color: #709173;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        top: 50%;
+        right: 1rem;
+        width: 18px;
+        height: 18px;
+        color: #66906b;
+        transform: translateY(-50%);
+      }
+
+      .sort-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 48px;
+        padding: 0.2rem 0.2rem 0.2rem 0.95rem;
+        border: 2px solid rgba(77, 129, 78, 0.28);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-700);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .sort-wrap select {
+        min-height: 42px;
+        padding: 0.5rem 2.1rem 0.5rem 0.8rem;
+        border: none;
+        border-radius: 10px;
+        background:
+          rgba(232, 243, 226, 0.88)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2366906b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 0.7rem center / 14px;
+        color: var(--text-900);
+        font: inherit;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.65rem;
+        min-height: 48px;
+        padding: 0.85rem 1.1rem;
+        border: none;
+        border-radius: 10px;
+        background: var(--green-800);
+        color: white;
+        font-weight: 700;
+        box-shadow: 0 12px 24px rgba(47, 106, 56, 0.16);
+        cursor: pointer;
+      }
+
+      .primary-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .catalog-card {
+        margin-top: 1.35rem;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--surface-strong);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(77, 129, 78, 0.22);
+      }
+
+      .catalog-card-head {
+        padding: 1rem 1.3rem;
+        background: linear-gradient(180deg, var(--green-800), #2b703a);
+        color: white;
+      }
+
+      .catalog-card-head h2 {
+        font-size: 1.2rem;
+      }
+
+      .catalog-card-head p {
+        margin-top: 0.25rem;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.88rem;
+      }
+
+      .catalog-table-head,
+      .catalog-row {
+        display: grid;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .catalog-table-head {
+        padding: 0.92rem 1.3rem;
+        background: linear-gradient(180deg, rgba(77, 129, 78, 0.14), rgba(77, 129, 78, 0.04));
+        color: var(--text-700);
+        font-size: 0.76rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .catalog-list {
+        display: grid;
+      }
+
+      .catalog-row {
+        padding: 0.95rem 1.3rem;
+        border-top: 1px solid rgba(77, 129, 78, 0.18);
+      }
+
+      .catalog-cell {
+        min-width: 0;
+      }
+
+      .catalog-cell::before {
+        display: none;
+        content: attr(data-label);
+      }
+
+      .catalog-primary {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .catalog-primary > span {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+      }
+
+      .catalog-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, rgba(207, 245, 193, 0.96), rgba(181, 233, 167, 0.94));
+        color: var(--green-800);
+        border: 1px solid rgba(77, 129, 78, 0.24);
+        flex-shrink: 0;
+      }
+
+      .catalog-badge svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .catalog-main-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 700;
+      }
+
+      .catalog-subtext {
+        margin-top: 0.18rem;
+        color: var(--text-700);
+        font-size: 0.82rem;
+      }
+
+      .catalog-price,
+      .catalog-number {
+        font-weight: 700;
+      }
+
+      .catalog-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .icon-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .icon-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .icon-btn.edit {
+        color: #1dbf3e;
+      }
+
+      .icon-btn.edit:hover {
+        background: rgba(29, 191, 62, 0.12);
+      }
+
+      .icon-btn.delete {
+        color: #ff3b30;
+      }
+
+      .icon-btn.delete:hover {
+        background: rgba(255, 59, 48, 0.12);
+      }
+
+      .empty-state {
+        padding: 2.4rem 1.3rem;
+        text-align: center;
+        color: var(--text-700);
+      }
+
+      .modal[hidden] {
+        display: none !important;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(26, 38, 24, 0.38);
+      }
+
+      .modal-card {
+        width: min(560px, 100%);
+        max-height: min(88vh, 760px);
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        padding: 1.25rem;
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 24px 40px rgba(20, 24, 16, 0.18);
+        overflow: hidden;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .modal-head h2 {
+        font-size: 1.2rem;
+      }
+
+      .close-btn {
+        border: none;
+        background: none;
+        color: var(--text-700);
+        font-size: 1.6rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      .modal-form {
+        display: grid;
+        gap: 0.95rem;
+        margin-top: 1rem;
+        min-height: 0;
+      }
+
+      .modal-grid {
+        display: grid;
+        gap: 0.95rem;
+        min-height: 0;
+        overflow: auto;
+        padding-right: 0.25rem;
+      }
+
+      .modal-card.inventory-modal {
+        width: min(520px, calc(100vw - 1.5rem));
+      }
+
+      .modal-card.inventory-modal .modal-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.8rem;
+      }
+
+      .modal-card.inventory-modal .form-field {
+        gap: 0.32rem;
+      }
+
+      .modal-card.inventory-modal .form-field input,
+      .modal-card.inventory-modal .form-field select,
+      .modal-card.inventory-modal .form-field textarea {
+        min-height: 42px;
+        padding: 0.7rem 0.82rem;
+      }
+
+      .modal-card.inventory-modal .modal-form {
+        gap: 0.8rem;
+      }
+
+      .modal-card.inventory-modal .modal-grid.locked-combination-grid {
+        gap: 0.95rem;
+      }
+
+      .modal-card.notice-modal-card {
+        width: min(420px, calc(100vw - 1.5rem));
+      }
+
+      .notice-modal-body {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem 1.25rem 1.25rem;
+      }
+
+      .notice-modal-copy {
+        color: var(--text-800);
+        line-height: 1.5;
+      }
+
+      .image-upload-field {
+        grid-column: 1 / -1;
+      }
+
+      .image-upload-preview {
+        width: 100%;
+        min-height: 180px;
+        margin-top: 0.7rem;
+        border: 1px dashed rgba(93, 138, 96, 0.26);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #f8f5ec 0%, #eef3e5 100%);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+
+      .image-upload-preview img {
+        display: block;
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+      }
+
+      .image-upload-empty {
+        padding: 1.25rem;
+        color: #66715c;
+        font-size: 0.92rem;
+        text-align: center;
+      }
+
+      .image-upload-note {
+        margin-top: 0.45rem;
+        color: #6f7668;
+        font-size: 0.82rem;
+      }
+
+      .inventory-choice-dropdown {
+        position: absolute;
+        top: calc(100% + 0.7rem);
+        right: 0;
+        min-width: 220px;
+        border: 1px solid rgba(77, 129, 78, 0.18);
+        border-radius: 14px;
+        background: rgba(255, 252, 247, 0.98);
+        box-shadow: 0 14px 28px rgba(31, 66, 39, 0.14);
+        z-index: 30;
+        overflow: hidden;
+      }
+
+      .inventory-choice-dropdown[hidden] {
+        display: none;
+      }
+
+      .choice-dropdown-body {
+        display: grid;
+        padding: 0.35rem;
+      }
+
+      .choice-option-grid {
+        display: grid;
+        gap: 0.15rem;
+      }
+
+      .choice-option {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-900);
+        text-align: left;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
+
+      .choice-option:hover {
+        background: rgba(233, 243, 224, 0.92);
+      }
+
+      .choice-option:focus-visible {
+        outline: 2px solid rgba(77, 129, 78, 0.34);
+        outline-offset: -2px;
+      }
+
+      .restock-summary {
+        margin-top: 0.3rem;
+        color: var(--text-700);
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .field-lock-note {
+        margin-top: 0.3rem;
+        color: #6f7668;
+        font-size: 0.8rem;
+        line-height: 1.4;
+      }
+
+      .form-field {
+        display: grid;
+        gap: 0.4rem;
+      }
+
+      .form-field label {
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .form-field input,
+      .form-field select,
+      .form-field textarea {
+        width: 100%;
+        min-height: 46px;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid rgba(77, 129, 78, 0.24);
+        border-radius: 12px;
+        background: rgba(245, 252, 237, 0.72);
+        color: var(--text-900);
+      }
+
+      .option-picker {
+        display: grid;
+        gap: 0.65rem;
+        padding: 0.85rem 0.9rem 0.95rem;
+        border: 1px solid rgba(77, 129, 78, 0.24);
+        border-radius: 12px;
+        background: rgba(245, 252, 237, 0.72);
+      }
+
+      .option-picker[data-disabled="true"] {
+        opacity: 0.65;
+      }
+
+      .option-picker-current {
+        min-height: 20px;
+        color: var(--text-800);
+        font-size: 0.87rem;
+        font-weight: 600;
+      }
+
+      .option-picker-current.is-empty {
+        color: #6f7668;
+        font-weight: 500;
+      }
+
+      .option-chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .option-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0.55rem 0.9rem;
+        border: 1px solid rgba(77, 129, 78, 0.2);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-900);
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      }
+
+      .option-chip:hover {
+        transform: translateY(-1px);
+        border-color: rgba(77, 129, 78, 0.34);
+      }
+
+      .option-chip.active {
+        background: linear-gradient(180deg, rgba(60, 122, 58, 0.95), rgba(44, 101, 43, 0.96));
+        border-color: rgba(44, 101, 43, 0.9);
+        color: #fff;
+        box-shadow: 0 10px 20px rgba(44, 101, 43, 0.14);
+      }
+
+      .option-chip:disabled,
+      .option-picker[data-disabled="true"] .option-chip {
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      .option-picker-empty {
+        color: #6f7668;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .form-field textarea {
+        min-height: 110px;
+        resize: vertical;
+      }
+
+      .searchable-picker {
+        position: relative;
+      }
+
+      .searchable-picker input {
+        padding-right: 2.6rem;
+      }
+
+      .searchable-picker-icon {
+        width: 16px;
+        height: 16px;
+        color: #668564;
+        pointer-events: none;
+      }
+
+      .searchable-picker-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.55rem;
+        width: 36px;
+        height: 36px;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        cursor: pointer;
+        transform: translateY(-10%);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .searchable-picker-toggle:hover {
+        background: rgba(217, 238, 198, 0.5);
+      }
+
+      .searchable-picker-panel {
+        position: absolute;
+        top: calc(100% + 0.45rem);
+        left: 0;
+        right: 0;
+        z-index: 40;
+        display: grid;
+        gap: 0.2rem;
+        max-height: 220px;
+        padding: 0.35rem;
+        overflow-y: auto;
+        border: 1px solid rgba(77, 129, 78, 0.2);
+        border-radius: 14px;
+        background: rgba(255, 252, 247, 0.98);
+        box-shadow: 0 16px 30px rgba(31, 66, 39, 0.14);
+      }
+
+      .searchable-picker-panel[hidden] {
+        display: none;
+      }
+
+      .searchable-picker-option {
+        width: 100%;
+        padding: 0.8rem 0.9rem;
+        border: none;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-900);
+        font: inherit;
+        font-size: 0.9rem;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .searchable-picker-option:hover,
+      .searchable-picker-option:focus-visible,
+      .searchable-picker-option.active {
+        background: rgba(217, 238, 198, 0.72);
+        color: var(--green-900);
+        outline: none;
+      }
+
+      .searchable-picker-empty {
+        padding: 0.8rem 0.9rem;
+        color: #6f7668;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.7rem;
+        margin-top: 0.3rem;
+      }
+
+      .ghost-btn {
+        min-height: 46px;
+        padding: 0.8rem 1rem;
+        border: 1px solid rgba(77, 129, 78, 0.2);
+        border-radius: 12px;
+        background: rgba(244, 249, 239, 0.8);
+        color: var(--text-900);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .modal-status {
+        min-height: 1.1rem;
+        color: var(--green-800);
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .modal-status.error {
+        color: #c43d32;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 0.95rem;
+        padding: 1.2rem 1.3rem;
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.62);
+      }
+
+      .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(224, 246, 199, 0.92), rgba(198, 232, 170, 0.9));
+        color: var(--green-900);
+        flex-shrink: 0;
+      }
+
+      .stat-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .stat-copy {
+        min-width: 0;
+      }
+
+      .stat-copy p {
+        color: var(--text-700);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .stat-copy strong {
+        display: block;
+        margin-top: 0.18rem;
+        font-size: 2rem;
+        line-height: 1;
+      }
+
+      .stat-delta {
+        margin-top: 0.35rem;
+        color: #42a552;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .insights-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) 320px;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .panel {
+        border-radius: 20px;
+        background: var(--surface-strong);
+        box-shadow: var(--shadow);
+        border: 2px solid rgba(67, 111, 69, 0.22);
+      }
+
+      .chart-card {
+        padding: 1rem 1.2rem 1.15rem;
+      }
+
+      .chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .eyebrow {
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .chart-value {
+        margin-top: 0.25rem;
+        color: var(--green-800);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .trend-mark {
+        width: 72px;
+        height: 42px;
+      }
+
+      .chart-shell {
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr);
+        gap: 0.65rem;
+        margin-top: 1rem;
+      }
+
+      .axis-y {
+        display: grid;
+        grid-template-rows: repeat(6, 1fr);
+        color: var(--text-700);
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+
+      .axis-y span {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+      }
+
+      .chart-stage {
+        position: relative;
+        height: 270px;
+        border-radius: 16px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(195, 238, 174, 0.72) 0%, rgba(238, 250, 222, 0.84) 100%),
+          repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent 43px,
+            rgba(81, 122, 72, 0.12) 43px,
+            rgba(81, 122, 72, 0.12) 44px
+          );
+        border: 1px solid rgba(103, 149, 90, 0.28);
+      }
+
+      .chart-stage svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .chart-label {
+        position: absolute;
+        left: 62%;
+        top: 20%;
+        color: var(--green-900);
+        font-size: 0.92rem;
+        font-weight: 700;
+      }
+
+      .axis-x {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.55rem;
+        margin-left: 46px;
+        color: var(--text-700);
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .activity-card {
+        padding: 1rem;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .panel-head h2 {
+        font-size: 1.1rem;
+      }
+
+      .mini-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.48rem 0.72rem;
+        background: rgba(67, 111, 69, 0.12);
+        color: var(--green-900);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .activity-list {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1rem;
+      }
+
+      .activity-item {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: center;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .activity-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .activity-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #38b94d, #1f8f39);
+        color: white;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .activity-copy strong {
+        display: block;
+        font-size: 0.94rem;
+      }
+
+      .activity-copy span {
+        display: block;
+        margin-top: 0.15rem;
+        color: var(--text-700);
+        font-size: 0.76rem;
+      }
+
+      .activity-time {
+        color: var(--text-700);
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .transactions-card {
+        margin-top: 1rem;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--surface-strong);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(67, 111, 69, 0.18);
+      }
+
+      .transactions-head {
+        padding: 1rem 1.2rem;
+        background: linear-gradient(180deg, var(--green-800), #2b703a);
+        color: white;
+      }
+
+      .transactions-head h2 {
+        font-size: 1.35rem;
+      }
+
+      .transactions-head p {
+        margin-top: 0.2rem;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.88rem;
+      }
+
+      .table-head,
+      .table-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 120px 120px;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .table-head {
+        padding: 0.85rem 1.2rem;
+        background: linear-gradient(180deg, rgba(77, 129, 78, 0.15), rgba(77, 129, 78, 0.06));
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .table-row {
+        padding: 0.82rem 1.2rem;
+        border-top: 1px solid rgba(67, 111, 69, 0.1);
+      }
+
+      .table-row:nth-child(odd) {
+        background: rgba(224, 247, 207, 0.65);
+      }
+
+      .customer-cell,
+      .plant-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-width: 0;
+      }
+
+      .customer-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #3dae45, #248234);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .plant-thumb {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .amount {
+        font-weight: 700;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: fit-content;
+        min-width: 90px;
+        padding: 0.38rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .status-pill.pending {
+        background: rgba(255, 196, 91, 0.14);
+        color: #c38717;
+        border: 1px solid rgba(255, 196, 91, 0.58);
+      }
+
+      .status-pill.completed {
+        background: rgba(73, 170, 82, 0.14);
+        color: #1f8f39;
+        border: 1px solid rgba(73, 170, 82, 0.42);
+      }
+
+      .status-pill.in-stock {
+        background: rgba(73, 170, 82, 0.14);
+        color: #1f8f39;
+        border: 1px solid rgba(73, 170, 82, 0.42);
+      }
+
+      .status-pill.low-stock {
+        background: rgba(255, 196, 91, 0.14);
+        color: #c38717;
+        border: 1px solid rgba(255, 196, 91, 0.58);
+      }
+
+      .status-pill.out-of-stock {
+        background: rgba(255, 108, 92, 0.12);
+        color: #cf3f31;
+        border: 1px solid rgba(255, 108, 92, 0.38);
+      }
+
+      .see-more {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.95rem 1.2rem 1.1rem;
+        background: linear-gradient(180deg, rgba(214, 247, 196, 0.85), rgba(211, 246, 190, 0.72));
+        color: var(--green-900);
+        font-weight: 700;
+      }
+
+      .see-more-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(67, 111, 69, 0.42);
+      }
+
+      @media (max-width: 1180px) {
+        .dashboard-shell {
+          grid-template-columns: 240px minmax(0, 1fr);
+        }
+
+        .stats-grid,
+        .insights-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .dashboard-shell {
+          grid-template-columns: 1fr;
+          padding: 0 1rem 1rem;
+        }
+
+        .sidebar {
+          position: static;
+          min-height: 0;
+          border-radius: 0 0 24px 24px;
+        }
+
+        .sidebar-nav {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .topbar-actions {
+          justify-content: space-between;
+        }
+
+        .table-head,
+        .table-row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .sidebar-nav,
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .brand-mark img {
+          width: min(100%, 140px);
+          height: auto;
+        }
+
+        .table-head {
+          display: none;
+        }
+
+        .table-row {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+      }
+
+      @media (max-width: 1180px) {
+        .tab-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 900px) {
+        .toolbar {
+          flex-direction: column;
+          align-items: stretch;
+          justify-content: flex-start;
+        }
+
+        .search-wrap {
+          width: 100%;
+        }
+
+        .add-action-wrap {
+          display: flex;
+        }
+
+        .add-action-wrap > .primary-btn {
+          width: 100%;
+        }
+
+        .inventory-choice-dropdown {
+          left: 0;
+          right: 0;
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .tab-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .catalog-table-head {
+          display: none;
+        }
+
+        .catalog-row {
+          grid-template-columns: 1fr !important;
+          gap: 0.8rem;
+        }
+
+        .catalog-cell {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .catalog-cell::before {
+          display: inline;
+          color: var(--text-700);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .tab-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .modal-card.inventory-modal .modal-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <a class="brand-mark" href="home.html" aria-label="PlantTrade Home">
+            <img src="images/Admin logo.png" alt="PlantTrade Admin Logo" />
+          </a>
+          <div class="admin-label">Admin Account</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <a class="sidebar-link" href="admin-dashboard.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v6h-7zM4 15h7v3H4z" />
+            </svg>
+            Overview
+          </a>
+          <a class="sidebar-link active" href="admin-products.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6h15l-1.5 9h-12zM6 6L4 3M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z" />
+            </svg>
+            Products
+          </a>
+          <a class="sidebar-link" href="admin-customers.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1" />
+            </svg>
+            Customers
+          </a>
+          <a class="sidebar-link" href="admin-transactions.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10V5m0 14v-3m9-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Transactions
+          </a>
+          <a class="sidebar-link" href="admin-reports.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6m4 6V7m4 10V4M5 19h14" />
+            </svg>
+            Reports
+          </a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div>
+            <h1>Products</h1>
+            <p>Manage your plant nursery catalog and inventory</p>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="icon-circle" type="button" aria-label="Notifications">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+              </svg>
+            </button>
+
+            <div class="admin-pill">
+              <img
+                data-profile-avatar
+                data-default-src="images/plant1.jpg"
+                src="images/plant1.jpg"
+                alt="Admin avatar"
+              />
+              <span class="admin-meta">
+                <strong>Cayla C.</strong>
+                <span>Admin</span>
+              </span>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+        </header>
+
+        <section class="catalog">
+          <div class="tab-strip" id="tabStrip" aria-label="Catalog sections"></div>
+
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input id="searchInput" type="search" placeholder="Search" />
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10.8 18a7.2 7.2 0 100-14.4 7.2 7.2 0 000 14.4z" />
+              </svg>
+            </div>
+
+            <label class="sort-wrap" for="sortSelect">
+              <span>Sort</span>
+              <select id="sortSelect" aria-label="Sort current catalog table">
+                <option value="default">Default order</option>
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="name-asc">Name A-Z</option>
+                <option value="name-desc">Name Z-A</option>
+                <option value="price-asc">Price low-high</option>
+                <option value="price-desc">Price high-low</option>
+                <option value="qty-asc">Quantity low-high</option>
+                <option value="qty-desc">Quantity high-low</option>
+              </select>
+            </label>
+
+            <div class="add-action-wrap" id="addActionWrap">
+              <button
+                class="primary-btn"
+                id="addButton"
+                type="button"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="inventoryChoiceDropdown"
+              >
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
+                </svg>
+                <span id="addButtonLabel">Add Category</span>
+              </button>
+
+              <div class="inventory-choice-dropdown" id="inventoryChoiceDropdown" role="menu" hidden>
+                <div class="choice-dropdown-body">
+                  <div class="choice-option-grid">
+                    <button class="choice-option" id="inventoryChoiceAddNew" type="button" role="menuitem">
+                      Add New Product
+                    </button>
+
+                    <button class="choice-option" id="inventoryChoiceRestock" type="button" role="menuitem">
+                      Restock Existing Product
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="catalog-card">
+            <header class="catalog-card-head">
+              <h2 id="cardTitle">3 Categories</h2>
+              <p id="cardSubtitle">Browse and manage all saved categories.</p>
+            </header>
+
+            <div class="catalog-table-head" id="tableHead"></div>
+            <div class="catalog-list" id="tableBody"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="editorModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <h2 id="modalTitle">Add Item</h2>
+          <button class="close-btn" id="modalClose" type="button" aria-label="Close">&times;</button>
+        </div>
+
+        <form class="modal-form" id="editorForm">
+          <div class="modal-grid" id="formFields"></div>
+          <div class="modal-status" id="modalStatus"></div>
+          <div class="modal-actions">
+            <button class="ghost-btn" id="modalCancel" type="button">Cancel</button>
+            <button class="primary-btn" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="inventoryNoticeModal" hidden>
+      <div class="modal-card notice-modal-card" role="dialog" aria-modal="true" aria-labelledby="inventoryNoticeTitle">
+        <div class="modal-head">
+          <h2 id="inventoryNoticeTitle">Notice</h2>
+          <button class="close-btn" id="inventoryNoticeClose" type="button" aria-label="Close">&times;</button>
+        </div>
+
+        <div class="notice-modal-body">
+          <p class="notice-modal-copy" id="inventoryNoticeMessage"></p>
+          <div class="modal-actions">
+            <button class="primary-btn" id="inventoryNoticeOkay" type="button">Okay</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="shared-type-guide.js"></script>
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-admin-inbox.js"></script>
+    <script>
+      const typeGuideStore = window.PlantTradeTypeGuide || {
+        storageKey: "plantTradeAdminCatalogData",
+        getDefaultTypes() {
+          return [];
+        },
+        resolveTypes(rawTypes) {
+          return Array.isArray(rawTypes) ? rawTypes : [];
+        },
+      };
+
+      const CATALOG_ENDPOINT = "api/admin-catalog.php";
+      const STORAGE_KEY = typeGuideStore.storageKey;
+
+      const tabIcons = {
+        categories: `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 7h12M6 12h12M6 17h12M4 7h.01M4 12h.01M4 17h.01" />
+          </svg>
+        `,
+        plants: `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21V10m0 0c-1.5-3.8-4.6-5.9-8-6 0 3.4 1.9 7.1 6.1 8M12 10c1.5-3.8 4.6-5.9 8-6 0 3.4-1.9 7.1-6.1 8" />
+          </svg>
+        `,
+        varieties: `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h10M7 12h7M7 17h10M5 7h.01M5 12h.01M5 17h.01" />
+          </svg>
+        `,
+        types: `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 6h14v4H5zM5 14h6v4H5zM13 14h6v4h-6z" />
+          </svg>
+        `,
+        inventory: `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7l8-4 8 4-8 4-8-4zm0 5l8 4 8-4m-16 5l8 4 8-4" />
+          </svg>
+        `,
+      };
+
+      const defaultData = {
+        categories: [
+          {
+            id: "cat-fruit-bearing-trees",
+            name: "Fruit-Bearing Trees",
+            description: "Trees that produce edible fruits",
+            profitMargin: 40,
+          },
+          {
+            id: "cat-ornamental-trees",
+            name: "Ornamental Trees",
+            description: "Decorative trees grown for aesthetic purposes",
+            profitMargin: 50,
+          },
+          {
+            id: "cat-forest-trees",
+            name: "Forest Trees",
+            description: "Native and timber-producing trees",
+            profitMargin: 20,
+          },
+        ],
+        plants: [
+          {
+            id: "plant-mango",
+            name: "Mango",
+            category: "Fruit-Bearing Trees",
+            saleSeason: "Dry",
+            description: "A tropical fruit tree grown for its sweet, fleshy harvests.",
+          },
+          {
+            id: "plant-coconut",
+            name: "Coconut",
+            category: "Fruit-Bearing Trees",
+            saleSeason: "Rainy",
+            description: "A versatile palm cultivated for coconuts, ornamental use, and farm value.",
+          },
+          {
+            id: "plant-pine-tree",
+            name: "Pine Tree",
+            category: "Ornamental Trees",
+            saleSeason: "Rainy",
+            description: "Evergreen ornamental tree suited for landscape accents",
+          },
+        ],
+        varieties: [
+          {
+            id: "var-carabao",
+            name: "Carabao",
+            plant: "Mango",
+            description: "A popular mango cultivar known for its sweetness, thin seed, and export quality.",
+          },
+          {
+            id: "var-indian-mango",
+            name: "Indian Mango",
+            plant: "Mango",
+            description: "A richly flavored mango variety valued for its fragrant flesh and dessert use.",
+          },
+          {
+            id: "var-tacunan-dwarf",
+            name: "Tacunan Dwarf",
+            plant: "Coconut",
+            description: "A dwarf coconut variety suited for compact spaces and easier harvesting.",
+          },
+        ],
+        types: typeGuideStore.getDefaultTypes(),
+        inventory: [
+          {
+            id: "inventory-carabao-mango",
+            variety: "Carabao",
+            plant: "Mango",
+            costPrice: 320,
+            price: 460,
+            type: "Grafted",
+            size: "Medium",
+            availableQuantity: 24,
+          },
+          {
+            id: "inventory-indian-mango",
+            variety: "Indian Mango",
+            plant: "Mango",
+            costPrice: 360,
+            price: 520,
+            type: "Budded",
+            size: "Large",
+            availableQuantity: 14,
+          },
+          {
+            id: "inventory-tacunan-dwarf",
+            variety: "Tacunan Dwarf",
+            plant: "Coconut",
+            costPrice: 250,
+            price: 380,
+            type: "Seed-Grown",
+            size: "Small",
+            availableQuantity: 9,
+          },
+        ],
+      };
+
+      const tabConfig = {
+        categories: {
+          label: "Categories",
+          singular: "Category",
+          placeholder: "Search for a category",
+          addLabel: "Add Category",
+          subtitle: "Browse and manage all saved categories.",
+          columns: [
+            { key: "name", label: "Category", width: "minmax(0, 1.15fr)", kind: "primary" },
+            { key: "profitMargin", label: "Profit Margin (%)", width: "140px", kind: "number" },
+            { key: "description", label: "Description", width: "minmax(0, 1.55fr)" },
+            { key: "actions", label: "", width: "88px", kind: "actions" },
+          ],
+          fields: [
+            { key: "name", label: "Category Name", type: "text" },
+            { key: "profitMargin", label: "Profit Margin (%)", type: "number" },
+            { key: "description", label: "Description", type: "textarea" },
+          ],
+        },
+        plants: {
+          label: "Plants",
+          singular: "Plant",
+          placeholder: "Search for a plant",
+          addLabel: "Add Plant",
+          subtitle: "Manage the core nursery products offered in your catalog.",
+          columns: [
+            { key: "name", label: "Plant", width: "minmax(0, 0.95fr)", kind: "primary" },
+            { key: "category", label: "Category", width: "minmax(0, 0.9fr)" },
+            { key: "saleSeason", label: "Sale Season", width: "140px" },
+            { key: "description", label: "Description", width: "minmax(0, 1.2fr)" },
+            { key: "actions", label: "", width: "88px", kind: "actions" },
+          ],
+          fields: [
+            { key: "name", label: "Plant Name", type: "text" },
+            { key: "category", label: "Category", type: "select", optionsFrom: "categories" },
+            { key: "saleSeason", label: "Sale Season", type: "select", options: ["Dry", "Rainy"] },
+            { key: "description", label: "Description", type: "textarea" },
+          ],
+        },
+        varieties: {
+          label: "Varieties",
+          singular: "Variety",
+          placeholder: "Search for a variety",
+          addLabel: "Add Variety",
+          subtitle: "Keep product propagation options and variants organized.",
+          columns: [
+            { key: "name", label: "Variety", width: "minmax(0, 0.95fr)", kind: "primary" },
+            { key: "plant", label: "Plant", width: "minmax(0, 0.95fr)" },
+            { key: "description", label: "Description", width: "minmax(0, 1.3fr)" },
+            { key: "actions", label: "", width: "88px", kind: "actions" },
+          ],
+          fields: [
+            { key: "name", label: "Variety Name", type: "text" },
+            { key: "plant", label: "Plant", type: "select", optionsFrom: "plants" },
+            { key: "description", label: "Description", type: "textarea" },
+          ],
+        },
+        types: {
+          label: "Types",
+          singular: "Type",
+          placeholder: "Search for a type",
+          addLabel: "Add Type",
+          subtitle: "Manage propagation types and the growing guidance tied to each one.",
+          columns: [
+            { key: "name", label: "Type", width: "minmax(0, 0.85fr)", kind: "primary" },
+            { key: "description", label: "Description", width: "minmax(0, 1.3fr)" },
+            { key: "bestFor", label: "Best For", width: "minmax(0, 1fr)" },
+            { key: "maturityTime", label: "Maturity Time", width: "minmax(0, 0.78fr)" },
+            { key: "actions", label: "", width: "88px", kind: "actions" },
+          ],
+          fields: [
+            { key: "name", label: "Type", type: "text" },
+            { key: "description", label: "Description", type: "textarea" },
+            { key: "bestFor", label: "Best For", type: "text" },
+            { key: "maturityTime", label: "Maturity Time", type: "text" },
+          ],
+        },
+        inventory: {
+          label: "Inventory",
+          singular: "Inventory Item",
+          placeholder: "Search inventory",
+          addLabel: "Add Inventory",
+          subtitle: "Track stock by variety, plant, pricing, size, and available quantity.",
+          columns: [
+            { key: "variety", label: "Variety", width: "minmax(0, 0.95fr)", kind: "primary" },
+            { key: "plant", label: "Plant", width: "minmax(0, 0.95fr)" },
+            { key: "price", label: "Price", width: "110px", kind: "price" },
+            { key: "type", label: "Type", width: "minmax(0, 0.85fr)" },
+            { key: "size", label: "Size", width: "minmax(0, 0.8fr)" },
+            { key: "availableQuantity", label: "Available Quantity", width: "120px", kind: "number" },
+            { key: "actions", label: "", width: "88px", kind: "actions" },
+          ],
+          fields: [
+            { key: "variety", label: "Variety", type: "select", optionsFrom: "varieties" },
+            { key: "type", label: "Type", type: "select", optionsFrom: "types" },
+            { key: "size", label: "Size", type: "select", options: ["Small", "Medium", "Large", "XL"] },
+            { key: "costPrice", label: "Cost Price", type: "number" },
+            { key: "price", label: "Selling Price", type: "number" },
+            { key: "quantity", label: "Quantity", type: "number" },
+            { key: "imageUpload", label: "Inventory Image", type: "image" },
+          ],
+        },
+      };
+
+      const tabStrip = document.getElementById("tabStrip");
+      const searchInput = document.getElementById("searchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const addActionWrap = document.getElementById("addActionWrap");
+      const addButton = document.getElementById("addButton");
+      const addButtonLabel = document.getElementById("addButtonLabel");
+      const cardTitle = document.getElementById("cardTitle");
+      const cardSubtitle = document.getElementById("cardSubtitle");
+      const tableHead = document.getElementById("tableHead");
+      const tableBody = document.getElementById("tableBody");
+      const editorModal = document.getElementById("editorModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalClose = document.getElementById("modalClose");
+      const modalCancel = document.getElementById("modalCancel");
+      const editorForm = document.getElementById("editorForm");
+      const formFields = document.getElementById("formFields");
+      const modalStatus = document.getElementById("modalStatus");
+      const editorSubmitButton = editorForm.querySelector('button[type="submit"]');
+      const inventoryNoticeModal = document.getElementById("inventoryNoticeModal");
+      const inventoryNoticeTitle = document.getElementById("inventoryNoticeTitle");
+      const inventoryNoticeMessage = document.getElementById("inventoryNoticeMessage");
+      const inventoryNoticeClose = document.getElementById("inventoryNoticeClose");
+      const inventoryNoticeOkay = document.getElementById("inventoryNoticeOkay");
+      const inventoryChoiceDropdown = document.getElementById("inventoryChoiceDropdown");
+      const inventoryChoiceAddNew = document.getElementById("inventoryChoiceAddNew");
+      const inventoryChoiceRestock = document.getElementById("inventoryChoiceRestock");
+
+      let catalogData = {
+        categories: [],
+        plants: [],
+        varieties: [],
+        types: [],
+        inventory: [],
+      };
+      let activeTab = "categories";
+      let editingId = "";
+      let pendingInventoryImageDataUrl = "";
+      let pendingInventoryImagePath = "";
+      let inventoryModalMode = "default";
+      const defaultSortByTab = {
+        categories: "name-asc",
+        plants: "name-asc",
+        varieties: "name-asc",
+        types: "name-asc",
+        inventory: "default",
+      };
+
+      function cloneSeed(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function normalizeInventorySize(value) {
+        const rawValue = String(value || "").trim();
+        const compactValue = rawValue.toLowerCase().replace(/[\s-]+/g, "");
+
+        if (!rawValue) {
+          return "Medium";
+        }
+
+        if (compactValue === "small" || compactValue === "sm") {
+          return "Small";
+        }
+
+        if (compactValue === "medium" || compactValue === "med" || compactValue === "md") {
+          return "Medium";
+        }
+
+        if (compactValue === "large" || compactValue === "lg") {
+          return "Large";
+        }
+
+        if (
+          compactValue === "xl" ||
+          compactValue === "xlarge" ||
+          compactValue === "extralarge"
+        ) {
+          return "XL";
+        }
+
+        if (
+          compactValue.includes("1824in") ||
+          compactValue === "18in" ||
+          compactValue === "24in"
+        ) {
+          return "Small";
+        }
+
+        if (
+          compactValue.includes("23ft") ||
+          compactValue === "2ft" ||
+          compactValue === "3ft"
+        ) {
+          return "Medium";
+        }
+
+        if (
+          compactValue.includes("34ft") ||
+          compactValue === "4ft"
+        ) {
+          return "Large";
+        }
+
+        if (
+          compactValue.includes("45ft") ||
+          compactValue === "5ft" ||
+          compactValue === "6ft"
+        ) {
+          return "XL";
+        }
+
+        return "Medium";
+      }
+
+      function isLegacyPlantSeed(items) {
+        if (!Array.isArray(items) || items.length !== 3) {
+          return false;
+        }
+
+        const names = items.map((item) => item?.name).sort();
+        return (
+          names.includes("Carabao Mango") &&
+          names.includes("Golden Dwarf Coconut") &&
+          names.includes("Pine Tree")
+        );
+      }
+
+      function isLegacyVarietySeed(items) {
+        if (!Array.isArray(items) || items.length !== 3) {
+          return false;
+        }
+
+        const names = items.map((item) => item?.name).sort();
+        return names.includes("Grafted") && names.includes("Seed-Grown") && names.includes("Cutting");
+      }
+
+      function isLegacyInventorySeed(items) {
+        if (!Array.isArray(items) || items.length !== 3) {
+          return false;
+        }
+
+        const pairs = items
+          .map((item) => `${item?.variety || ""}::${item?.plant || item?.item || ""}`)
+          .sort();
+
+        return (
+          pairs.includes("Grafted::Carabao Mango") &&
+          pairs.includes("Seed-Grown::Golden Dwarf Coconut") &&
+          pairs.includes("Cutting::Pine Tree")
+        );
+      }
+
+      async function loadCatalogDataFromServer() {
+        const response = await fetch(CATALOG_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.catalog) {
+          throw new Error(result.message || "Unable to load catalog data.");
+        }
+
+        return result.catalog;
+      }
+
+      function syncCatalogCache() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(catalogData));
+        if (window.PlantTradeMessaging) {
+          window.PlantTradeMessaging.notifyDataChanged();
+        }
+      }
+
+      async function persistCatalogChange(action, payload = {}) {
+        const response = await fetch(CATALOG_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            action,
+            tab: activeTab,
+            ...payload,
+          }),
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.catalog) {
+          const detail = String(result.error || "").trim();
+          throw new Error(
+            detail
+              ? `${result.message || "Unable to save catalog changes."} (${detail})`
+              : result.message || "Unable to save catalog changes.",
+          );
+        }
+
+        catalogData = result.catalog;
+        syncCatalogCache();
+      }
+
+      function getTabData(tabName) {
+        return catalogData[tabName] || [];
+      }
+
+      function getOptions(field) {
+        if (field.optionsFrom === "inventory") {
+          return getTabData("inventory")
+            .map((item) => getInventoryDisplayLabel(item))
+            .filter(Boolean);
+        }
+
+        if (field.optionsFrom === "restock-types") {
+          return getRestockTypeOptions();
+        }
+
+        if (field.optionsFrom === "restock-sizes") {
+          return getRestockSizeOptions();
+        }
+
+        if (Array.isArray(field.options)) {
+          return field.options;
+        }
+
+        if (!field.optionsFrom) {
+          return [];
+        }
+
+        return getTabData(field.optionsFrom)
+          .map((item) => item.name || item.item || "")
+          .filter(Boolean);
+      }
+
+      function findPlantRecordByName(plantName) {
+        const normalizedPlantName = String(plantName || "").trim();
+        return (
+          getTabData("plants").find(
+            (item) => String(item?.name || "").trim() === normalizedPlantName,
+          ) || null
+        );
+      }
+
+      function findVarietyRecordByName(varietyName) {
+        const normalizedVarietyName = String(varietyName || "").trim();
+        return (
+          getTabData("varieties").find(
+            (item) => String(item?.name || "").trim() === normalizedVarietyName,
+          ) || null
+        );
+      }
+
+      function findCategoryRecordByName(categoryName) {
+        const normalizedCategoryName = String(categoryName || "").trim();
+        return (
+          getTabData("categories").find(
+            (item) => String(item?.name || "").trim() === normalizedCategoryName,
+          ) || null
+        );
+      }
+
+      function getCategoryProfitMarginForVariety(varietyName) {
+        const varietyRecord = findVarietyRecordByName(varietyName);
+        if (!varietyRecord) {
+          return null;
+        }
+
+        const plantRecord = findPlantRecordByName(varietyRecord.plant);
+        if (!plantRecord) {
+          return null;
+        }
+
+        const categoryRecord = findCategoryRecordByName(plantRecord.category);
+        if (!categoryRecord) {
+          return null;
+        }
+
+        const margin = Number(categoryRecord.profitMargin ?? 0);
+        return Number.isFinite(margin) ? margin : null;
+      }
+
+      function getMinimumSellingPrice(costPrice, profitMargin) {
+        return Math.ceil(
+          Number(costPrice || 0) * (1 + Number(profitMargin || 0) / 100),
+        );
+      }
+
+      function getInventoryDisplayLabel(item) {
+        const variety = String(item?.variety || "").trim();
+        const plant = String(item?.plant || "").trim();
+        const type = String(item?.type || "").trim();
+        const size = String(item?.size || "").trim();
+        const quantity = Number(item?.availableQuantity ?? 0);
+
+        return [variety, plant, type, size]
+          .filter(Boolean)
+          .join(" - ") + ` (${quantity} in stock)`;
+      }
+
+      function findInventoryByDisplayLabel(label) {
+        const normalizedLabel = String(label || "").trim();
+        if (!normalizedLabel) {
+          return null;
+        }
+
+        return (
+          getTabData("inventory").find(
+            (item) => getInventoryDisplayLabel(item) === normalizedLabel,
+          ) || null
+        );
+      }
+
+      function getRestockSelectionValues() {
+        return {
+          variety: String(document.getElementById("field-variety")?.value || "").trim(),
+          type: String(document.getElementById("field-type")?.value || "").trim(),
+          size: String(document.getElementById("field-size")?.value || "").trim(),
+        };
+      }
+
+      function getRestockItemsForVariety(varietyValue = "") {
+        const normalizedVariety = String(varietyValue || "").trim();
+        if (!normalizedVariety) {
+          return [];
+        }
+
+        return getTabData("inventory").filter(
+          (item) => String(item?.variety || "").trim() === normalizedVariety,
+        );
+      }
+
+      function getRestockTypeOptions(varietyValue) {
+        const selectedVariety =
+          varietyValue !== undefined
+            ? String(varietyValue || "").trim()
+            : getRestockSelectionValues().variety;
+
+        if (!selectedVariety) {
+          return [];
+        }
+
+        return Array.from(
+          new Set(
+            getRestockItemsForVariety(selectedVariety)
+              .map((item) => String(item?.type || "").trim())
+              .filter(Boolean),
+          ),
+        );
+      }
+
+      function getRestockSizeOptions(varietyValue, typeValue) {
+        const selection = getRestockSelectionValues();
+        const selectedVariety =
+          varietyValue !== undefined ? String(varietyValue || "").trim() : selection.variety;
+        const selectedType =
+          typeValue !== undefined ? String(typeValue || "").trim() : selection.type;
+
+        if (!selectedVariety || !selectedType) {
+          return [];
+        }
+
+        return Array.from(
+          new Set(
+            getRestockItemsForVariety(selectedVariety)
+              .filter((item) => String(item?.type || "").trim() === selectedType)
+              .map((item) => String(item?.size || "").trim())
+              .filter(Boolean),
+          ),
+        );
+      }
+
+      function findInventoryByCombination(values = {}) {
+        const normalizedVariety = String(values.variety || "").trim();
+        const normalizedType = String(values.type || "").trim();
+        const normalizedSize = String(values.size || "").trim();
+
+        if (!normalizedVariety || !normalizedType || !normalizedSize) {
+          return null;
+        }
+
+        return (
+          getTabData("inventory").find(
+            (item) =>
+              String(item?.variety || "").trim() === normalizedVariety &&
+              String(item?.type || "").trim() === normalizedType &&
+              String(item?.size || "").trim() === normalizedSize,
+          ) || null
+        );
+      }
+
+      function useSearchableSelect(field) {
+        if (field.type !== "select") {
+          return false;
+        }
+
+        if (activeTab === "plants" && field.key === "category") {
+          return true;
+        }
+
+        if (activeTab === "varieties" && field.key === "plant") {
+          return true;
+        }
+
+        if (
+          activeTab === "inventory" &&
+          ["variety", "type"].includes(field.key)
+        ) {
+          return true;
+        }
+
+        return false;
+      }
+
+      function getRowLabel(row) {
+        return row.name || row.item || row.variety || row.plant || row.type || tabConfig[activeTab].singular;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatPeso(value) {
+        const amount = Number(value) || 0;
+        return new Intl.NumberFormat("en-PH", {
+          style: "currency",
+          currency: "PHP",
+          minimumFractionDigits: 2,
+        }).format(amount);
+      }
+
+      function statusClass(status) {
+        return String(status || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+      }
+
+      function getPrimarySubtext(row) {
+        return "";
+      }
+
+      function getGridTemplate(columns) {
+        return columns.map((column) => column.width).join(" ");
+      }
+
+      function renderTabs() {
+        tabStrip.innerHTML = Object.entries(tabConfig)
+          .map(([key, config]) => {
+            const isActive = key === activeTab ? " active" : "";
+            return `
+              <button class="tab-btn${isActive}" type="button" data-tab="${key}">
+                ${tabIcons[key]}
+                <span>${escapeHtml(config.label)}</span>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      function renderHeader() {
+        const config = tabConfig[activeTab];
+        const count = getTabData(activeTab).length;
+        const countLabel = count === 1 ? config.singular : config.label;
+
+        searchInput.placeholder = config.placeholder;
+        addButtonLabel.textContent = config.addLabel;
+        cardTitle.textContent = `${count} ${countLabel}`;
+        cardSubtitle.textContent = config.subtitle;
+        const supportsInventorySorts = activeTab === "inventory";
+        Array.from(sortSelect.options).forEach((option) => {
+          const isInventorySort =
+            option.value.startsWith("price-") || option.value.startsWith("qty-");
+          option.hidden = isInventorySort && !supportsInventorySorts;
+        });
+        if (!supportsInventorySorts && (sortSelect.value.startsWith("price-") || sortSelect.value.startsWith("qty-"))) {
+          sortSelect.value = defaultSortByTab[activeTab];
+        }
+      }
+
+      function compareText(a, b) {
+        return String(a || "").localeCompare(String(b || ""), undefined, { sensitivity: "base" });
+      }
+
+      function getRowOrderValue(row) {
+        const dbId = Number(row?.dbId);
+        if (Number.isFinite(dbId) && dbId > 0) {
+          return dbId;
+        }
+
+        const idMatch = String(row?.id || "").match(/(\d+)(?!.*\d)/);
+        if (idMatch) {
+          return Number(idMatch[1]) || 0;
+        }
+
+        return 0;
+      }
+
+      function sortRows(rows) {
+        const sorted = [...rows];
+
+        switch (sortSelect?.value || defaultSortByTab[activeTab] || "default") {
+          case "newest":
+            sorted.sort((a, b) => getRowOrderValue(b) - getRowOrderValue(a));
+            break;
+          case "oldest":
+            sorted.sort((a, b) => getRowOrderValue(a) - getRowOrderValue(b));
+            break;
+          case "name-asc":
+            sorted.sort((a, b) => compareText(getRowLabel(a), getRowLabel(b)));
+            break;
+          case "name-desc":
+            sorted.sort((a, b) => compareText(getRowLabel(b), getRowLabel(a)));
+            break;
+          case "price-asc":
+            sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+            break;
+          case "price-desc":
+            sorted.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+            break;
+          case "qty-asc":
+            sorted.sort((a, b) => Number(a.availableQuantity || 0) - Number(b.availableQuantity || 0));
+            break;
+          case "qty-desc":
+            sorted.sort((a, b) => Number(b.availableQuantity || 0) - Number(a.availableQuantity || 0));
+            break;
+          default:
+            break;
+        }
+
+        return sorted;
+      }
+
+      function getFilteredRows() {
+        const query = searchInput.value.trim().toLowerCase();
+        const rows = getTabData(activeTab);
+
+        if (!query) {
+          return sortRows(rows);
+        }
+
+        return sortRows(rows.filter((row) =>
+          Object.entries(row).some(([key, value]) => {
+            if (key === "id") {
+              return false;
+            }
+
+            return String(value ?? "").toLowerCase().includes(query);
+          })
+        ));
+      }
+
+      function renderPrimaryCell(row, column) {
+        const primaryValue = row[column.key] ?? "";
+        const subtext = getPrimarySubtext(row);
+
+        return `
+          <div class="catalog-cell" data-label="${escapeHtml(column.label)}">
+            <div class="catalog-primary">
+              <span>
+                <div class="catalog-main-text">${escapeHtml(primaryValue)}</div>
+                ${subtext ? `<div class="catalog-subtext">${escapeHtml(subtext)}</div>` : ""}
+              </span>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCell(row, column) {
+        if (column.kind === "actions") {
+          return `
+            <div class="catalog-cell catalog-actions" data-label="Actions">
+              <button class="icon-btn edit" type="button" data-action="edit" data-id="${escapeHtml(row.id)}" aria-label="Edit ${escapeHtml(getRowLabel(row))}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16.86 4.49a2.1 2.1 0 112.97 2.97L8.4 18.9 4 20l1.1-4.4 11.76-11.11z" />
+                </svg>
+              </button>
+              <button class="icon-btn delete" type="button" data-action="delete" data-id="${escapeHtml(row.id)}" aria-label="Delete ${escapeHtml(getRowLabel(row))}">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 7h12M9 7V5h6v2m-7 3v7m4-7v7m4-7v7M7 7l1 12h8l1-12" />
+                </svg>
+              </button>
+            </div>
+          `;
+        }
+
+        if (column.kind === "primary") {
+          return renderPrimaryCell(row, column);
+        }
+
+        if (column.kind === "price") {
+          return `
+            <div class="catalog-cell" data-label="${escapeHtml(column.label)}">
+              <span class="catalog-price">${escapeHtml(formatPeso(row[column.key]))}</span>
+            </div>
+          `;
+        }
+
+        if (column.kind === "number") {
+          return `
+            <div class="catalog-cell" data-label="${escapeHtml(column.label)}">
+              <span class="catalog-number">${escapeHtml(row[column.key])}</span>
+            </div>
+          `;
+        }
+
+        if (column.kind === "status") {
+          const currentStatus = row[column.key] || "";
+          return `
+            <div class="catalog-cell" data-label="${escapeHtml(column.label)}">
+              <span class="status-pill ${escapeHtml(statusClass(currentStatus))}">${escapeHtml(currentStatus)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="catalog-cell" data-label="${escapeHtml(column.label)}">
+            ${escapeHtml(row[column.key] ?? "")}
+          </div>
+        `;
+      }
+
+      function renderTable() {
+        const config = tabConfig[activeTab];
+        const rows = getFilteredRows();
+        const gridTemplate = getGridTemplate(config.columns);
+
+        tableHead.style.gridTemplateColumns = gridTemplate;
+        tableHead.innerHTML = config.columns
+          .map((column) => `<div>${escapeHtml(column.label)}</div>`)
+          .join("");
+
+        if (!rows.length) {
+          tableBody.innerHTML = `
+            <div class="empty-state">
+              No ${config.label.toLowerCase()} match your search yet.
+            </div>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = rows
+          .map((row) => {
+            const cells = config.columns.map((column) => renderCell(row, column)).join("");
+
+            return `
+              <article class="catalog-row" style="grid-template-columns: ${gridTemplate}">
+                ${cells}
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderPage() {
+        renderTabs();
+        renderHeader();
+        renderTable();
+      }
+
+      function getEditorFields() {
+        if (activeTab === "inventory" && inventoryModalMode === "restock") {
+          return [
+            {
+              key: "variety",
+              label: "Variety",
+              type: "select",
+              optionsFrom: "varieties",
+            },
+            {
+              key: "type",
+              label: "Type",
+              type: "select",
+              optionsFrom: "restock-types",
+            },
+            {
+              key: "size",
+              label: "Size",
+              type: "select",
+              optionsFrom: "restock-sizes",
+            },
+            {
+              key: "restockQuantity",
+              label: "Restock Quantity",
+              type: "number",
+            },
+            {
+              key: "restockSummary",
+              label: "Stock Summary",
+              type: "restock-summary",
+            },
+          ];
+        }
+
+        return tabConfig[activeTab].fields;
+      }
+
+      function isInventoryCreateMode() {
+        return activeTab === "inventory" && inventoryModalMode !== "restock";
+      }
+
+      function isInventoryCombinationField(fieldKey) {
+        return ["variety", "type", "size"].includes(fieldKey);
+      }
+
+      function isInventoryLockedField(fieldKey) {
+        return ["costPrice", "price", "quantity"].includes(fieldKey);
+      }
+
+      function isOptionValueValid(field, value) {
+        const normalizedValue = String(value || "").trim();
+        if (!normalizedValue) {
+          return false;
+        }
+
+        const options = getOptions(field).map((option) => String(option).trim());
+        return options.includes(normalizedValue);
+      }
+
+      function hasCompleteInventoryCombination(values = {}) {
+        if (!isInventoryCreateMode()) {
+          return true;
+        }
+
+        const fields = getEditorFields();
+        return fields
+          .filter((field) => isInventoryCombinationField(field.key))
+          .every((field) => isOptionValueValid(field, values[field.key]));
+      }
+
+      function findDuplicateInventoryCombination(values = {}) {
+        if (activeTab !== "inventory" || inventoryModalMode === "restock") {
+          return null;
+        }
+
+        const normalizedVariety = String(values.variety || "").trim();
+        const normalizedType = String(values.type || "").trim();
+        const normalizedSize = String(values.size || "").trim();
+
+        if (!normalizedVariety || !normalizedType || !normalizedSize) {
+          return null;
+        }
+
+        return (
+          getTabData("inventory").find((item) => {
+            if (editingId && item.id === editingId) {
+              return false;
+            }
+
+            return (
+              String(item?.variety || "").trim() === normalizedVariety &&
+              String(item?.type || "").trim() === normalizedType &&
+              String(item?.size || "").trim() === normalizedSize
+            );
+          }) || null
+        );
+      }
+
+      function isDuplicateInventoryMessage(message) {
+        return String(message || "").toLowerCase().includes("already exists");
+      }
+
+      function openInventoryNotice(message, title = "Notice") {
+        inventoryNoticeTitle.textContent = String(title || "Notice");
+        inventoryNoticeMessage.textContent = String(message || "This product combination already exists.");
+        inventoryNoticeModal.hidden = false;
+        window.setTimeout(() => inventoryNoticeOkay.focus(), 30);
+      }
+
+      function closeInventoryNotice() {
+        inventoryNoticeModal.hidden = true;
+      }
+
+      function buildField(field, value) {
+        const fieldValue = value ?? "";
+        const fieldId = `field-${field.key}`;
+        const isLockedInventoryField =
+          isInventoryCreateMode() && isInventoryLockedField(field.key);
+        const lockedStateAttr = isLockedInventoryField ? ' data-locks-on-combination="true"' : "";
+        const disabledAttr = isLockedInventoryField ? " disabled" : "";
+        const noteMarkup = isLockedInventoryField
+          ? `
+              <div class="field-lock-note">
+                Select variety, type, and size first.
+              </div>
+            `
+          : "";
+
+        if (field.type === "textarea") {
+          return `
+            <div class="form-field">
+              <label for="${fieldId}">${escapeHtml(field.label)}</label>
+              <textarea id="${fieldId}" name="${field.key}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required>${escapeHtml(fieldValue)}</textarea>
+            </div>
+          `;
+        }
+
+        if (field.type === "select") {
+          const options = getOptions(field);
+          const placeholder = `Select ${field.label.toLowerCase()}`;
+
+          if (useSearchableSelect(field) || field.optionsFrom === "inventory") {
+            const optionsMarkup = options
+              .map(
+                (option) =>
+                  `<button class="searchable-picker-option" type="button" data-picker-option="${escapeHtml(option)}">${escapeHtml(option)}</button>`,
+              )
+              .join("");
+
+            return `
+              <div class="form-field searchable-picker" data-searchable-picker="${escapeHtml(field.key)}">
+                <label for="${fieldId}">${escapeHtml(field.label)}</label>
+                <input
+                  id="${fieldId}"
+                  name="${field.key}"
+                  type="text"
+                  value="${escapeHtml(fieldValue)}"
+                  placeholder="${escapeHtml(`Search or type ${field.label.toLowerCase()}`)}"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                  required
+                />
+                <button class="searchable-picker-toggle" type="button" aria-label="Toggle ${escapeHtml(field.label)} options">
+                  <svg class="searchable-picker-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+                <div class="searchable-picker-panel" id="${fieldId}-panel" hidden>
+                  ${optionsMarkup || `<div class="searchable-picker-empty">No matches available yet.</div>`}
+                </div>
+              </div>
+            `;
+          }
+
+          const optionsMarkup = options
+            .map((option) => {
+              const selected = option === fieldValue ? " selected" : "";
+              return `<option value="${escapeHtml(option)}"${selected}>${escapeHtml(option)}</option>`;
+            })
+            .join("");
+
+          return `
+            <div class="form-field">
+              <label for="${fieldId}">${escapeHtml(field.label)}</label>
+              <select id="${fieldId}" name="${field.key}" required>
+                <option value="">${escapeHtml(placeholder)}</option>
+                ${optionsMarkup}
+              </select>
+            </div>
+          `;
+        }
+
+        if (field.type === "image") {
+          const previewSource = String(fieldValue || "").trim();
+
+          return `
+            <div class="form-field image-upload-field">
+              <label for="${fieldId}">${escapeHtml(field.label)}</label>
+              <input id="${fieldId}" name="${field.key}" type="file" accept="image/*" />
+              <input type="hidden" id="${fieldId}-path" name="imagePath" value="${escapeHtml(previewSource)}" />
+              <div class="image-upload-preview" id="${fieldId}-preview">
+                ${
+                  previewSource
+                    ? `<img src="${escapeHtml(previewSource)}" alt="${escapeHtml(field.label)} preview" />`
+                    : `<div class="image-upload-empty">Choose an image to use for this inventory item.</div>`
+                }
+              </div>
+              <div class="image-upload-note">Accepted formats: JPG, PNG, WEBP, and GIF.</div>
+            </div>
+          `;
+        }
+
+        if (field.type === "restock-summary") {
+          return `
+            <div class="form-field full">
+              <label>${escapeHtml(field.label)}</label>
+              <div class="restock-summary" id="restockSummaryText">
+                Choose a variety, type, and size to review its current stock before restocking.
+              </div>
+            </div>
+          `;
+        }
+
+        const inputMode =
+          field.type === "number"
+            ? ` inputmode="numeric" min="0" step="${["price", "costPrice", "profitMargin"].includes(field.key) ? "0.01" : "1"}"`
+            : "";
+
+        return `
+          <div class="form-field">
+            <label for="${fieldId}">${escapeHtml(field.label)}</label>
+            <input id="${fieldId}" name="${field.key}" type="${field.type}" value="${escapeHtml(fieldValue)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" required${inputMode}${disabledAttr}${lockedStateAttr} />
+            ${noteMarkup}
+          </div>
+        `;
+      }
+
+      function setModalStatus(message, isError = false) {
+        modalStatus.textContent = message;
+        modalStatus.classList.toggle("error", isError);
+      }
+
+      function refreshRestockSummary() {
+        const summary = document.getElementById("restockSummaryText");
+        const quantityInput = document.getElementById("field-restockQuantity");
+        const values = getRestockSelectionValues();
+
+        if (!summary) {
+          return;
+        }
+
+        const selectedItem = findInventoryByCombination(values);
+        if (!selectedItem) {
+          summary.textContent =
+            "Choose a valid variety, type, and size to review its current stock before restocking.";
+          return;
+        }
+
+        const restockQuantity = Math.max(0, Number(quantityInput?.value || 0));
+        const currentQuantity = Math.max(
+          0,
+          Number(selectedItem.availableQuantity || 0),
+        );
+        const nextQuantity = currentQuantity + restockQuantity;
+
+        summary.textContent =
+          `Current stock: ${currentQuantity}. ` +
+          `After restock: ${nextQuantity}. ` +
+          `${selectedItem.variety} - ${selectedItem.plant} (${selectedItem.type}, ${selectedItem.size}).`;
+      }
+
+      function syncRestockCombinationInputs(changedFieldKey = "") {
+        if (!(activeTab === "inventory" && inventoryModalMode === "restock")) {
+          return;
+        }
+
+        const varietyInput = document.getElementById("field-variety");
+        const typeInput = document.getElementById("field-type");
+        const sizeInput = document.getElementById("field-size");
+
+        if (!varietyInput || !typeInput || !sizeInput) {
+          return;
+        }
+
+        const selectedVariety = String(varietyInput.value || "").trim();
+        const allowedTypes = getRestockTypeOptions(selectedVariety);
+        const hasValidType = allowedTypes.includes(String(typeInput.value || "").trim());
+
+        if (changedFieldKey === "variety" || !hasValidType) {
+          typeInput.value = hasValidType ? typeInput.value : "";
+          sizeInput.value = "";
+        }
+
+        const selectedType = String(typeInput.value || "").trim();
+        const allowedSizes = getRestockSizeOptions(selectedVariety, selectedType);
+        const hasValidSize = allowedSizes.includes(String(sizeInput.value || "").trim());
+
+        if (changedFieldKey === "type" || !hasValidSize) {
+          sizeInput.value = hasValidSize ? sizeInput.value : "";
+        }
+
+        if (document.getElementById("field-type-panel")) {
+          updateSearchablePickerOptions("type", allowedTypes);
+        }
+
+        const sizeSelect = document.getElementById("field-size");
+        if (sizeSelect?.tagName === "SELECT") {
+          const sizeOptionsMarkup = allowedSizes
+            .map(
+              (option) => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`,
+            )
+            .join("");
+          sizeSelect.innerHTML =
+            `<option value="">${escapeHtml("Select size")}</option>${sizeOptionsMarkup}`;
+        }
+
+        typeInput.toggleAttribute("disabled", !selectedVariety && !allowedTypes.length);
+        sizeInput.toggleAttribute("disabled", !selectedType && !allowedSizes.length);
+      }
+
+      function getInventoryCombinationValues() {
+        return {
+          variety: document.getElementById("field-variety")?.value || "",
+          type: document.getElementById("field-type")?.value || "",
+          size: document.getElementById("field-size")?.value || "",
+        };
+      }
+
+      function closeSearchablePickerPanels(exceptFieldKey = "") {
+        formFields
+          .querySelectorAll("[data-searchable-picker]")
+          .forEach((picker) => {
+            const fieldKey = String(picker.dataset.searchablePicker || "").trim();
+            const panel = picker.querySelector(".searchable-picker-panel");
+            if (!panel || fieldKey === exceptFieldKey) {
+              return;
+            }
+
+            panel.hidden = true;
+          });
+      }
+
+      function filterSearchablePickerOptions(fieldKey) {
+        const input = document.getElementById(`field-${fieldKey}`);
+        const picker = formFields.querySelector(`[data-searchable-picker="${fieldKey}"]`);
+        const panel = document.getElementById(`field-${fieldKey}-panel`);
+
+        if (!input || !picker || !panel) {
+          return;
+        }
+
+        const query = String(input.value || "").trim().toLowerCase();
+        const options = Array.from(panel.querySelectorAll("[data-picker-option]"));
+        let visibleCount = 0;
+
+        options.forEach((option) => {
+          const label = String(option.dataset.pickerOption || "").trim().toLowerCase();
+          const matches = !query || label.includes(query);
+          option.hidden = !matches;
+          option.classList.toggle(
+            "active",
+            String(option.dataset.pickerOption || "").trim() === String(input.value || "").trim(),
+          );
+          if (matches) {
+            visibleCount += 1;
+          }
+        });
+
+        const emptyState = panel.querySelector(".searchable-picker-empty");
+        if (emptyState) {
+          emptyState.hidden = visibleCount > 0;
+        } else if (!visibleCount) {
+          panel.insertAdjacentHTML(
+            "beforeend",
+            '<div class="searchable-picker-empty">No matches available yet.</div>',
+          );
+        }
+      }
+
+      function setSearchablePickerValue(fieldKey, value) {
+        const input = document.getElementById(`field-${fieldKey}`);
+        const panel = document.getElementById(`field-${fieldKey}-panel`);
+        if (!input) {
+          return;
+        }
+
+        input.value = String(value || "").trim();
+        filterSearchablePickerOptions(fieldKey);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+        closeSearchablePickerPanels();
+        if (panel) {
+          panel.hidden = true;
+        }
+      }
+
+      function updateSearchablePickerOptions(fieldKey, options = []) {
+        const panel = document.getElementById(`field-${fieldKey}-panel`);
+        const input = document.getElementById(`field-${fieldKey}`);
+
+        if (!panel || !input) {
+          return;
+        }
+
+        const normalizedOptions = options
+          .map((option) => String(option || "").trim())
+          .filter(Boolean);
+        const currentValue = String(input.value || "").trim();
+        const hasCurrentValue = normalizedOptions.includes(currentValue);
+
+        if (currentValue && !hasCurrentValue) {
+          input.value = "";
+        }
+
+        panel.innerHTML = normalizedOptions.length
+          ? normalizedOptions
+              .map(
+                (option) =>
+                  `<button class="searchable-picker-option" type="button" data-picker-option="${escapeHtml(option)}">${escapeHtml(option)}</button>`,
+              )
+              .join("")
+          : '<div class="searchable-picker-empty">No matches available yet.</div>';
+
+        initializeSearchablePickers();
+        filterSearchablePickerOptions(fieldKey);
+      }
+
+      function initializeSearchablePickers() {
+        formFields.querySelectorAll("[data-searchable-picker]").forEach((picker) => {
+          const fieldKey = String(picker.dataset.searchablePicker || "").trim();
+          const input = document.getElementById(`field-${fieldKey}`);
+          const panel = document.getElementById(`field-${fieldKey}-panel`);
+
+          if (!fieldKey || !input || !panel) {
+            return;
+          }
+
+          if (picker.dataset.bound !== "true") {
+            input.addEventListener("focus", () => {
+              closeSearchablePickerPanels(fieldKey);
+              filterSearchablePickerOptions(fieldKey);
+              panel.hidden = false;
+            });
+
+            input.addEventListener("input", () => {
+              closeSearchablePickerPanels(fieldKey);
+              filterSearchablePickerOptions(fieldKey);
+              panel.hidden = false;
+            });
+
+            input.addEventListener("keydown", (event) => {
+              if (event.key === "Escape") {
+                panel.hidden = true;
+              }
+            });
+
+            picker.addEventListener("click", (event) => {
+              const toggleButton = event.target.closest(".searchable-picker-toggle");
+              if (toggleButton) {
+                const willOpen = panel.hidden;
+                closeSearchablePickerPanels(willOpen ? fieldKey : "");
+                filterSearchablePickerOptions(fieldKey);
+                panel.hidden = !willOpen;
+                if (willOpen) {
+                  input.focus();
+                }
+                return;
+              }
+
+              const option = event.target.closest("[data-picker-option]");
+              if (!option) {
+                return;
+              }
+
+              setSearchablePickerValue(fieldKey, option.dataset.pickerOption || "");
+            });
+
+            picker.dataset.bound = "true";
+          }
+
+          filterSearchablePickerOptions(fieldKey);
+        });
+      }
+
+      function refreshInventoryCombinationLock() {
+        if (!isInventoryCreateMode()) {
+          return;
+        }
+
+        const isUnlocked = hasCompleteInventoryCombination(getInventoryCombinationValues());
+        const lockedFields = formFields.querySelectorAll("[data-locks-on-combination]");
+
+        lockedFields.forEach((field) => {
+          if (isUnlocked) {
+            field.removeAttribute("disabled");
+            return;
+          }
+
+          field.setAttribute("disabled", "disabled");
+        });
+      }
+
+      function openModal(mode, rowId = "") {
+        const config = tabConfig[activeTab];
+        const row =
+          mode === "edit"
+            ? getTabData(activeTab).find((item) => item.id === rowId) || {}
+            : {};
+
+        if (mode === "edit") {
+          inventoryModalMode = "default";
+        }
+
+        const fields = getEditorFields();
+
+        editingId = mode === "edit" ? rowId : "";
+        pendingInventoryImageDataUrl = "";
+        pendingInventoryImagePath =
+          activeTab === "inventory" ? String(row.imagePath || "") : "";
+        if (activeTab === "inventory" && inventoryModalMode === "restock") {
+          modalTitle.textContent = "Restock Inventory";
+          editorSubmitButton.textContent = "Restock";
+        } else {
+          modalTitle.textContent = `${mode === "edit" ? "Edit" : "Add"} ${config.singular}`;
+          editorSubmitButton.textContent = "Save";
+        }
+        formFields.innerHTML = fields
+          .map((field) =>
+            buildField(
+              field,
+              field.type === "image"
+                ? row.imagePath
+                : field.key === "quantity"
+                  ? row.availableQuantity
+                  : row[field.key],
+            ),
+          )
+          .join("");
+        editorModal.querySelector(".modal-card")?.classList.toggle(
+          "inventory-modal",
+          activeTab === "inventory",
+        );
+        formFields.classList.toggle(
+          "locked-combination-grid",
+          isInventoryCreateMode(),
+        );
+        setModalStatus("");
+        editorModal.hidden = false;
+        document.body.style.overflow = "hidden";
+
+        initializeSearchablePickers();
+
+        const firstField = formFields.querySelector("input, select, textarea");
+        if (firstField) {
+          window.setTimeout(() => firstField.focus(), 30);
+        }
+
+        if (activeTab === "inventory" && inventoryModalMode === "restock") {
+          const varietyInput = document.getElementById("field-variety");
+          const typeInput = document.getElementById("field-type");
+          const sizeInput = document.getElementById("field-size");
+          const quantityInput = document.getElementById("field-restockQuantity");
+
+          varietyInput?.addEventListener("input", () => {
+            syncRestockCombinationInputs("variety");
+            refreshRestockSummary();
+          });
+          typeInput?.addEventListener("input", () => {
+            syncRestockCombinationInputs("type");
+            refreshRestockSummary();
+          });
+          sizeInput?.addEventListener("input", refreshRestockSummary);
+          varietyInput?.addEventListener("change", () => {
+            syncRestockCombinationInputs("variety");
+            refreshRestockSummary();
+          });
+          typeInput?.addEventListener("change", () => {
+            syncRestockCombinationInputs("type");
+            refreshRestockSummary();
+          });
+          sizeInput?.addEventListener("change", refreshRestockSummary);
+          quantityInput?.addEventListener("input", refreshRestockSummary);
+          syncRestockCombinationInputs();
+          refreshRestockSummary();
+        }
+
+        if (activeTab === "inventory" && inventoryModalMode !== "restock") {
+          const combinationFields = ["variety", "type", "size"]
+            .map((fieldKey) => document.getElementById(`field-${fieldKey}`))
+            .filter(Boolean);
+          const imageInput = formFields.querySelector('input[type="file"][name="imageUpload"]');
+          const preview = formFields.querySelector(".image-upload-preview");
+          const hiddenPathInput = formFields.querySelector('input[name="imagePath"]');
+
+          combinationFields.forEach((field) => {
+            field.addEventListener("input", refreshInventoryCombinationLock);
+            field.addEventListener("change", refreshInventoryCombinationLock);
+          });
+          refreshInventoryCombinationLock();
+
+          imageInput?.addEventListener("change", () => {
+            const file = imageInput.files && imageInput.files[0];
+
+            if (!file) {
+              pendingInventoryImageDataUrl = "";
+              pendingInventoryImagePath = String(hiddenPathInput?.value || "").trim();
+              if (preview) {
+                preview.innerHTML = pendingInventoryImagePath
+                  ? `<img src="${escapeHtml(pendingInventoryImagePath)}" alt="Inventory image preview" />`
+                  : `<div class="image-upload-empty">Choose an image to use for this inventory item.</div>`;
+              }
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+              pendingInventoryImageDataUrl = String(reader.result || "");
+              if (preview) {
+                preview.innerHTML = pendingInventoryImageDataUrl
+                  ? `<img src="${escapeHtml(pendingInventoryImageDataUrl)}" alt="Inventory image preview" />`
+                  : `<div class="image-upload-empty">Choose an image to use for this inventory item.</div>`;
+              }
+            };
+            reader.onerror = () => {
+              pendingInventoryImageDataUrl = "";
+              setModalStatus("Unable to read the selected image file.", true);
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+      }
+
+      function closeModal() {
+        editorModal.hidden = true;
+        closeInventoryNotice();
+        document.body.style.overflow = "";
+        editorModal.querySelector(".modal-card")?.classList.remove("inventory-modal");
+        formFields.classList.remove("locked-combination-grid");
+        editingId = "";
+        pendingInventoryImageDataUrl = "";
+        pendingInventoryImagePath = "";
+        inventoryModalMode = "default";
+        editorForm.reset();
+        editorSubmitButton.textContent = "Save";
+        setModalStatus("");
+      }
+
+      function readFormData() {
+        const fields = getEditorFields();
+        const formData = new FormData(editorForm);
+        const values = {};
+
+        fields.forEach((field) => {
+          if (field.type === "image" || field.type === "restock-summary") {
+            return;
+          }
+
+          const rawValue = formData.get(field.key);
+
+          if (field.type === "number") {
+            values[field.key] = Number(rawValue);
+            return;
+          }
+
+          values[field.key] = String(rawValue ?? "").trim();
+        });
+
+        if (activeTab === "inventory" && inventoryModalMode !== "restock") {
+          values.imagePath = String(formData.get("imagePath") ?? pendingInventoryImagePath ?? "").trim();
+          values.imageDataUrl = pendingInventoryImageDataUrl;
+          values.quantity = Number(formData.get("quantity") ?? values.quantity ?? 0);
+        }
+
+        return values;
+      }
+
+      function validateData(values) {
+        const fields = getEditorFields();
+
+        for (const field of fields) {
+          if (field.type === "image" || field.type === "restock-summary") {
+            continue;
+          }
+
+          const value = values[field.key];
+
+          if (field.type === "number") {
+            if (field.key === "restockQuantity" && (!Number.isFinite(value) || value <= 0)) {
+              return "Restock Quantity must be greater than 0.";
+            }
+
+            if (!Number.isFinite(value) || value < 0) {
+              return `${field.label} must be 0 or higher.`;
+            }
+
+            continue;
+          }
+
+          if (!String(value || "").trim()) {
+            return `${field.label} is required.`;
+          }
+        }
+
+        if (activeTab === "inventory" && inventoryModalMode === "restock") {
+          if (!findInventoryByCombination(values)) {
+            return "Select an existing variety, type, and size combination to restock.";
+          }
+        }
+
+        if (isInventoryCreateMode() && !hasCompleteInventoryCombination(values)) {
+          return "Select a valid variety, type, and size before entering cost price, selling price, and quantity.";
+        }
+
+        if (activeTab === "inventory" && inventoryModalMode !== "restock") {
+          const profitMargin = getCategoryProfitMarginForVariety(values.variety);
+          if (profitMargin !== null) {
+            const minimumSellingPrice = getMinimumSellingPrice(
+              values.costPrice,
+              profitMargin,
+            );
+
+            if (Number(values.price || 0) < minimumSellingPrice) {
+              return `Selling Price must be at least ${formatPeso(minimumSellingPrice)} to meet the ${profitMargin}% category profit margin.`;
+            }
+          }
+        }
+
+        const duplicateInventoryItem = findDuplicateInventoryCombination(values);
+        if (duplicateInventoryItem) {
+          return `This product combination already exists: ${duplicateInventoryItem.variety} - ${duplicateInventoryItem.type} - ${duplicateInventoryItem.size}.`;
+        }
+
+        return "";
+      }
+
+      function createId(seedValue) {
+        const slug = String(seedValue || activeTab)
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 32);
+
+        return `${activeTab}-${slug || "item"}-${Date.now()}`;
+      }
+
+      async function upsertRow(values) {
+        if (activeTab === "inventory" && inventoryModalMode === "restock") {
+          const inventoryRow = findInventoryByCombination(values);
+          if (!inventoryRow) {
+            throw new Error("Select an existing variety, type, and size combination to restock.");
+          }
+
+          await persistCatalogChange("restock", {
+            id: inventoryRow.id,
+            values,
+          });
+          return;
+        }
+
+        await persistCatalogChange("save", {
+          id: editingId,
+          values,
+        });
+      }
+
+      async function confirmAdminDelete(message, label = "Delete") {
+        if (window.PlantTradePopup) {
+          return window.PlantTradePopup.confirm(message, {
+            title: `${label} Record`,
+            tone: "warning",
+            confirmText: label,
+            cancelText: "Keep",
+          });
+        }
+
+        return window.confirm(message);
+      }
+
+      async function deleteRow(rowId) {
+        const rows = getTabData(activeTab);
+        const targetRow = rows.find((row) => row.id === rowId);
+        const label = targetRow ? getRowLabel(targetRow) : tabConfig[activeTab].singular;
+
+        if (!(await confirmAdminDelete(`Delete ${label}?`))) {
+          return;
+        }
+
+        await persistCatalogChange("delete", { id: rowId });
+        renderPage();
+      }
+
+      function openInventoryChoiceDropdown() {
+        inventoryChoiceDropdown.hidden = false;
+        addButton.setAttribute("aria-expanded", "true");
+      }
+
+      function closeInventoryChoiceDropdown() {
+        inventoryChoiceDropdown.hidden = true;
+        addButton.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleInventoryChoiceDropdown() {
+        if (inventoryChoiceDropdown.hidden) {
+          openInventoryChoiceDropdown();
+          return;
+        }
+
+        closeInventoryChoiceDropdown();
+      }
+
+      tabStrip.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-tab]");
+
+        if (!button) {
+          return;
+        }
+
+        activeTab = button.dataset.tab;
+        inventoryModalMode = "default";
+        closeInventoryChoiceDropdown();
+        searchInput.value = "";
+        sortSelect.value = defaultSortByTab[activeTab] || "default";
+        renderPage();
+      });
+
+      searchInput.addEventListener("input", () => {
+        renderTable();
+      });
+
+      sortSelect.addEventListener("change", () => {
+        renderTable();
+      });
+
+      addButton.addEventListener("click", () => {
+        if (activeTab === "inventory") {
+          toggleInventoryChoiceDropdown();
+          return;
+        }
+
+        closeInventoryChoiceDropdown();
+        openModal("add");
+      });
+
+      inventoryChoiceAddNew.addEventListener("click", () => {
+        inventoryModalMode = "default";
+        closeInventoryChoiceDropdown();
+        openModal("add");
+      });
+
+      inventoryChoiceRestock.addEventListener("click", () => {
+        inventoryModalMode = "restock";
+        closeInventoryChoiceDropdown();
+        openModal("add");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          activeTab === "inventory" &&
+          !inventoryChoiceDropdown.hidden &&
+          !addActionWrap.contains(event.target)
+        ) {
+          closeInventoryChoiceDropdown();
+        }
+
+        if (!formFields.contains(event.target)) {
+          closeSearchablePickerPanels();
+        }
+      });
+
+      tableBody.addEventListener("click", async (event) => {
+        const actionButton = event.target.closest("[data-action]");
+
+        if (!actionButton) {
+          return;
+        }
+
+        const { action, id } = actionButton.dataset;
+
+        if (action === "edit") {
+          openModal("edit", id);
+          return;
+        }
+
+        if (action === "delete") {
+          try {
+            await deleteRow(id);
+          } catch (error) {
+            const message = error.message || "Unable to delete this record.";
+            if (window.PlantTradePopup) {
+              window.PlantTradePopup.notice(message, {
+                title: "Deletion Failed",
+                tone: "warning",
+                confirmText: "Close",
+              });
+              return;
+            }
+            setModalStatus(message, true);
+          }
+        }
+      });
+
+      editorForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const values = readFormData();
+        const errorMessage = validateData(values);
+
+        if (errorMessage) {
+          if (
+            activeTab === "inventory" &&
+            inventoryModalMode !== "restock" &&
+            isDuplicateInventoryMessage(errorMessage)
+          ) {
+            setModalStatus("");
+            openInventoryNotice(errorMessage, "Product Already Exists");
+          } else {
+            setModalStatus(errorMessage, true);
+          }
+          return;
+        }
+
+        try {
+          const shouldShowInventoryAddSuccess =
+            activeTab === "inventory" &&
+            inventoryModalMode !== "restock" &&
+            !editingId;
+          await upsertRow(values);
+          closeModal();
+          renderPage();
+          if (shouldShowInventoryAddSuccess) {
+            openInventoryNotice("Product added successfully.", "Product Added");
+          }
+        } catch (error) {
+          if (
+            activeTab === "inventory" &&
+            inventoryModalMode !== "restock" &&
+            isDuplicateInventoryMessage(error.message)
+          ) {
+            setModalStatus("");
+            openInventoryNotice(error.message, "Product Already Exists");
+          } else {
+            setModalStatus(error.message || "Unable to save this record.", true);
+          }
+        }
+      });
+
+      modalClose.addEventListener("click", closeModal);
+      modalCancel.addEventListener("click", closeModal);
+      inventoryNoticeClose.addEventListener("click", closeInventoryNotice);
+      inventoryNoticeOkay.addEventListener("click", closeInventoryNotice);
+
+      editorModal.addEventListener("click", (event) => {
+        if (event.target === editorModal) {
+          closeModal();
+        }
+      });
+
+      inventoryNoticeModal.addEventListener("click", (event) => {
+        if (event.target === inventoryNoticeModal) {
+          closeInventoryNotice();
+        }
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !inventoryChoiceDropdown.hidden) {
+          closeInventoryChoiceDropdown();
+        }
+
+        if (event.key === "Escape" && !inventoryNoticeModal.hidden) {
+          closeInventoryNotice();
+        }
+
+        if (event.key === "Escape" && !editorModal.hidden) {
+          closeModal();
+        }
+      });
+
+      async function initAdminCatalog() {
+        try {
+          catalogData = await loadCatalogDataFromServer();
+          syncCatalogCache();
+          renderPage();
+        } catch (error) {
+          cardTitle.textContent = "Catalog unavailable";
+          cardSubtitle.textContent = error.message || "Unable to load catalog data.";
+          tableHead.innerHTML = "";
+          tableBody.innerHTML = `<div class="empty-state">Unable to load database-backed catalog data right now.</div>`;
+        }
+      }
+
+      initAdminCatalog();
+    </script>
+    <script src="shared-feedback-popup.js"></script>
+  </body>
+</html>

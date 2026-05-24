@@ -1,0 +1,11 @@
+{
+  "name": "planttrade2",
+  "private": true,
+  "scripts": {
+    "test:signup": "node tests/selenium/signup-only.test.js",
+    "test:auth": "node tests/selenium/auth-session.test.js"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.33.0"
+  }
+}

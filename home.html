@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Home</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-cart-popup.css" />
+    <script src="shared-customer-auth.js"></script>
+    <script src="shared-store-chatbot.js" defer></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        background: #203922;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+        background: #203922;
+      }
+
+      .header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 1.2rem 4rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(1px);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        font-family: "Mirza", cursive;
+        font-size: 2.3rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .logo img {
+        width: 30px;
+        height: 30px;
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+      }
+
+      .nav-menu a {
+        color: white;
+        text-decoration: none;
+        font-size: 1.05rem;
+        font-weight: 500;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .cart-wrapper {
+        position: relative;
+      }
+
+      .cart-icon {
+        position: relative;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: 999px;
+        background: transparent;
+      }
+
+      .cart-icon svg {
+        width: 28px;
+        height: 28px;
+        color: white;
+      }
+
+      .cart-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        background: #c46b47;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      .user-icon {
+        cursor: pointer;
+      }
+
+      .user-icon img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+      }
+
+      .hero-section {
+        height: 100vh;
+        background-image: url("images/bg.jpg");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        position: relative;
+      }
+
+      .hero-section::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(0, 0, 0, 0.45) 0%,
+          rgba(0, 0, 0, 0.3) 100%
+        );
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 10;
+        max-width: 900px;
+        padding: 2rem;
+      }
+
+      .hero-subtitle {
+        color: rgba(255, 255, 255, 0.95);
+        font-size: 1.1rem;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero-title {
+        color: white;
+        font-size: 4.5rem;
+        font-weight: 400;
+        line-height: 1.2;
+        margin-bottom: 3rem;
+        text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      }
+
+      .shop-btn {
+        background: white;
+        color: #2d5a2d;
+        border: none;
+        padding: 1rem 3.5rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+      }
+
+      .new-arrivals,
+      .sale-section {
+        background: #fbf3e6;
+        padding: 4rem 4rem 4.5rem;
+      }
+
+      .sale-section {
+        padding-top: 2.5rem;
+      }
+
+      .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+      }
+
+      .section-title {
+        color: #3d3d3d;
+        font-size: 2.5rem;
+        font-weight: 400;
+        margin-bottom: 0.5rem;
+      }
+
+      .section-subtitle {
+        color: #6b5446;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 500;
+        text-underline-offset: 5px;
+      }
+
+      .products-container {
+        position: relative;
+        max-width: 1220px;
+        margin: 0 auto;
+      }
+
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem;
+        align-items: stretch;
+        padding: 0 3.75rem;
+      }
+
+      .product-card {
+        cursor: pointer;
+        position: relative;
+        min-width: 0;
+      }
+
+      .product-card:hover {
+        transform: translateY(-5px);
+      }
+
+      .sale-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: #c46b47;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        z-index: 5;
+      }
+
+      .product-image {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        background: white;
+        border-radius: 12px;
+      }
+
+      .product-info {
+        padding: 1rem 0.5rem 0;
+        text-align: center;
+      }
+
+      .product-name {
+        color: #3d3d3d;
+        font-size: 1.08rem;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+      }
+
+      .product-price {
+        color: #2d5a2d;
+        font-size: 1.12rem;
+        font-weight: 600;
+      }
+
+      .product-price.sale {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+      }
+
+      .original-price {
+        color: #999;
+        font-size: 1rem;
+        text-decoration: line-through;
+        font-weight: 400;
+      }
+
+      .sale-price {
+        color: #c46b47;
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+
+      .products-empty {
+        min-height: 260px;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        color: #6b5446;
+        font-size: 1rem;
+        background: rgba(255, 255, 255, 0.58);
+        border: 1px dashed rgba(107, 84, 70, 0.25);
+        border-radius: 20px;
+        padding: 2rem;
+        margin: 0 3.75rem;
+      }
+
+      .carousel-button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: white;
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+      }
+
+      .carousel-button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .carousel-button.prev {
+        left: -6px;
+      }
+
+      .carousel-button.next {
+        right: -6px;
+      }
+
+      .carousel-button svg {
+        width: 24px;
+        height: 24px;
+        color: #3d3d3d;
+      }
+
+      .mobile-menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      .mobile-menu-toggle svg {
+        width: 28px;
+        height: 28px;
+        color: white;
+      }
+
+      @media (max-width: 968px) {
+        .header {
+          padding: 1.2rem 2rem;
+        }
+
+        .mobile-menu-toggle {
+          display: block;
+        }
+
+        .nav-menu {
+          position: fixed;
+          top: 0;
+          left: -100%;
+          width: 70%;
+          height: 100vh;
+          background: rgba(45, 90, 45, 0.98);
+          flex-direction: column;
+          padding: 5rem 2rem;
+          gap: 2rem;
+          transition: left 0.3s ease;
+        }
+
+        .nav-menu.active {
+          left: 0;
+        }
+
+        .hero-title {
+          font-size: 3rem;
+        }
+
+        .new-arrivals,
+        .sale-section {
+          padding: 3rem 2rem;
+        }
+
+        .products-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 0;
+        }
+
+        .products-empty {
+          margin: 0;
+        }
+
+        .carousel-button {
+          display: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .header {
+          padding: 1.2rem 1.5rem;
+        }
+
+        .hero-title {
+          font-size: 2.2rem;
+        }
+
+        .shop-btn {
+          padding: 0.85rem 2.5rem;
+          font-size: 1rem;
+        }
+
+        .new-arrivals,
+        .sale-section {
+          padding: 2.5rem 1.5rem;
+        }
+
+        .section-title {
+          font-size: 2rem;
+        }
+
+        .products-grid {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="logo" onclick="window.location.href = 'home.html'">
+        <img src="images/logo.svg" alt="PlantTrade Logo" />
+        PlantTrade
+      </div>
+
+      <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="plants.html">Plants</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="about.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <div class="cart-wrapper">
+          <div class="cart-icon" id="cartIcon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </div>
+        </div>
+
+        <div class="user-icon" id="userIcon">
+          <img
+            data-profile-avatar
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+            alt="Profile avatar"
+          />
+        </div>
+      </div>
+    </header>
+
+    <section class="hero-section">
+      <div class="hero-content">
+        <p class="hero-subtitle">Welcome to PlantTrade</p>
+        <h1 class="hero-title">There's No Such Thing as Too Many Plants</h1>
+        <button class="shop-btn">Shop Now</button>
+      </div>
+    </section>
+
+    <section class="new-arrivals">
+      <div class="section-header">
+        <h2 class="section-title"><b>What's New?</b></h2>
+        <p class="section-subtitle">
+          <u>Explore newly-added plants in our Garden</u>
+        </p>
+      </div>
+      <div class="products-container">
+        <button class="carousel-button prev" id="prevBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        </button>
+        <div class="products-grid" id="newProductsGrid"></div>
+        <button class="carousel-button next" id="nextBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <section class="sale-section">
+      <div class="section-header">
+        <h2 class="section-title"><b>Sale</b></h2>
+        <p class="section-subtitle">
+          <u>Limited time offers on selected plants</u>
+        </p>
+      </div>
+      <div class="products-container">
+        <button class="carousel-button prev" id="salePrevBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+        </button>
+        <div class="products-grid" id="saleProductsGrid"></div>
+        <button class="carousel-button next" id="saleNextBtn">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <script src="shared-cart-storage.js"></script>
+    <script src="shared-cart-popup.js"></script>
+    <script src="shared-profile-avatar.js"></script>
+    <script>
+      const CURRENCY_SYMBOL = "\u20B1";
+      const CATALOG_ENDPOINT = "api/catalog.php";
+      const MAX_NEW_PLANTS = 10;
+
+      const newProductsGrid = document.getElementById("newProductsGrid");
+      const saleProductsGrid = document.getElementById("saleProductsGrid");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const salePrevBtn = document.getElementById("salePrevBtn");
+      const saleNextBtn = document.getElementById("saleNextBtn");
+
+      const sectionState = {
+        new: { items: [], page: 0, grid: newProductsGrid, prev: prevBtn, next: nextBtn },
+        sale: { items: [], page: 0, grid: saleProductsGrid, prev: salePrevBtn, next: saleNextBtn },
+      };
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatPeso(value) {
+        return (
+          CURRENCY_SYMBOL +
+          Number(value || 0).toLocaleString("en-PH", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+        );
+      }
+
+      function getVisibleCardCount() {
+        if (window.innerWidth <= 640) return 1;
+        if (window.innerWidth <= 968) return 2;
+        return 4;
+      }
+
+      function getProductViewUrl(catKey, plantName, variety) {
+        const params = new URLSearchParams({
+          cat: catKey,
+          plant: plantName,
+          variety: variety.name,
+          price: String(variety.price || 0),
+          img: String(variety.img || ""),
+        });
+        return "plant-view.html?" + params.toString();
+      }
+
+      function isSeasonActive(season, currentDate) {
+        if (!season || !season.startDate || !season.endDate) return false;
+
+        const today = new Date(
+          currentDate.getFullYear(),
+          currentDate.getMonth(),
+          currentDate.getDate(),
+        );
+        const start = new Date(`${season.startDate}T00:00:00`);
+        const end = new Date(`${season.endDate}T23:59:59`);
+        return today >= start && today <= end;
+      }
+
+      function pickRepresentativeVariety(plant) {
+        const varieties = Array.isArray(plant?.varieties) ? plant.varieties : [];
+        const candidates = varieties.filter(
+          (variety) =>
+            Array.isArray(variety?.combinations) && variety.combinations.length > 0,
+        );
+        if (!candidates.length) return null;
+
+        return [...candidates].sort((left, right) => {
+          return Number(left.price || 0) - Number(right.price || 0);
+        })[0];
+      }
+
+      function flattenCatalog(catalog) {
+        return Object.entries(catalog || {})
+          .flatMap(([catKey, category]) =>
+            Object.entries(category?.plants || {}).map(([plantName, plant]) => ({
+              catKey,
+              plantName,
+              plantId: Number(plant?.id || 0),
+              plant,
+              variety: pickRepresentativeVariety(plant),
+            })),
+          )
+          .filter((item) => item.variety);
+      }
+
+      function buildNewPlantItems(entries) {
+        return [...entries]
+          .sort((left, right) => right.plantId - left.plantId)
+          .slice(0, MAX_NEW_PLANTS)
+          .map((entry) => ({
+            id: `new-${entry.catKey}-${entry.plantId}`,
+            title: entry.plantName,
+            price: Number(entry.variety.price || 0),
+            img: entry.variety.img || "images/logo.svg",
+            badge: "",
+            variety: entry.variety,
+            catKey: entry.catKey,
+            plantName: entry.plantName,
+            isSale: false,
+          }));
+      }
+
+      function buildSalePlantItems(entries) {
+        const currentDate = new Date();
+
+        return [...entries]
+          .map((entry) => {
+            const activeSeason = (entry.plant?.seasons || []).find((season) =>
+              isSeasonActive(season, currentDate),
+            );
+            if (!activeSeason) return null;
+
+            const price = Number(entry.variety.price || 0);
+            const discount = Number(activeSeason.discountPercentage || 0);
+            const salePrice = Number((price * (1 - discount / 100)).toFixed(2));
+
+            return {
+              id: `sale-${entry.catKey}-${entry.plantId}`,
+              title: entry.plantName,
+              price,
+              salePrice,
+              discount,
+              img: entry.variety.img || "images/logo.svg",
+              badge: `${discount}% Off`,
+              variety: entry.variety,
+              catKey: entry.catKey,
+              plantName: entry.plantName,
+              isSale: true,
+            };
+          })
+          .filter(Boolean)
+          .sort((left, right) => {
+            if (right.discount !== left.discount) {
+              return right.discount - left.discount;
+            }
+            return left.title.localeCompare(right.title);
+          });
+      }
+
+      function renderProductCard(item) {
+        const priceMarkup = item.isSale
+          ? `
+              <p class="product-price sale">
+                <span class="original-price">${escapeHtml(formatPeso(item.price))}</span>
+                <span class="sale-price">${escapeHtml(formatPeso(item.salePrice))}</span>
+              </p>
+            `
+          : `<p class="product-price">${escapeHtml(formatPeso(item.price))}</p>`;
+
+        return `
+          <article class="product-card" data-product-id="${escapeHtml(item.id)}" tabindex="0">
+            ${item.badge ? `<span class="sale-badge">${escapeHtml(item.badge)}</span>` : ""}
+            <img src="${escapeHtml(item.img)}" alt="${escapeHtml(item.title)}" class="product-image" />
+            <div class="product-info">
+              <h3 class="product-name">${escapeHtml(item.title)}</h3>
+              ${priceMarkup}
+            </div>
+          </article>
+        `;
+      }
+
+      function renderEmptyState(grid, message) {
+        grid.innerHTML = `<div class="products-empty">${escapeHtml(message)}</div>`;
+      }
+
+      function renderSection(sectionKey) {
+        const section = sectionState[sectionKey];
+        const visibleCount = getVisibleCardCount();
+        const totalPages = Math.max(1, Math.ceil(section.items.length / visibleCount));
+        section.page = Math.max(0, Math.min(section.page, totalPages - 1));
+        const start = section.page * visibleCount;
+        const visibleItems = section.items.slice(start, start + visibleCount);
+
+        if (!visibleItems.length) {
+          renderEmptyState(
+            section.grid,
+            sectionKey === "sale"
+              ? "No sale plants are active in the current season."
+              : "No newly added plants are available yet.",
+          );
+        } else {
+          section.grid.innerHTML = visibleItems.map(renderProductCard).join("");
+          section.grid.querySelectorAll(".product-card").forEach((card) => {
+            const item = visibleItems.find(
+              (entry) => entry.id === card.dataset.productId,
+            );
+            if (!item) return;
+
+            const openProduct = () => {
+              window.location.href = getProductViewUrl(
+                item.catKey,
+                item.plantName,
+                item.variety,
+              );
+            };
+
+            card.addEventListener("click", openProduct);
+            card.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openProduct();
+              }
+            });
+          });
+        }
+
+        section.prev.disabled = section.page === 0 || section.items.length <= visibleCount;
+        section.next.disabled =
+          section.page >= totalPages - 1 || section.items.length <= visibleCount;
+      }
+
+      function renderAllSections() {
+        renderSection("new");
+        renderSection("sale");
+      }
+
+      function changeSectionPage(sectionKey, direction) {
+        const section = sectionState[sectionKey];
+        const visibleCount = getVisibleCardCount();
+        const totalPages = Math.max(1, Math.ceil(section.items.length / visibleCount));
+        section.page = Math.max(0, Math.min(section.page + direction, totalPages - 1));
+        renderSection(sectionKey);
+      }
+
+      async function loadHomeCatalog() {
+        const response = await fetch(CATALOG_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.data) {
+          throw new Error(result.message || "Unable to load featured plants.");
+        }
+
+        const entries = flattenCatalog(result.data);
+        sectionState.new.items = buildNewPlantItems(entries);
+        sectionState.sale.items = buildSalePlantItems(entries);
+        sectionState.new.page = 0;
+        sectionState.sale.page = 0;
+        renderAllSections();
+      }
+
+      const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+      const navMenu = document.getElementById("navMenu");
+
+      mobileMenuToggle.addEventListener("click", () => {
+        navMenu.classList.toggle("active");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !navMenu.contains(event.target) &&
+          !mobileMenuToggle.contains(event.target)
+        ) {
+          navMenu.classList.remove("active");
+        }
+      });
+
+      document.querySelectorAll(".nav-menu a").forEach((link) => {
+        link.addEventListener("click", () => navMenu.classList.remove("active"));
+      });
+
+      document.getElementById("userIcon").addEventListener("click", () => {
+        window.location.href = "profile.html";
+      });
+
+      document.querySelector(".shop-btn").addEventListener("click", () => {
+        window.location.href = "plants.html";
+      });
+
+      prevBtn.addEventListener("click", () => changeSectionPage("new", -1));
+      nextBtn.addEventListener("click", () => changeSectionPage("new", 1));
+      salePrevBtn.addEventListener("click", () => changeSectionPage("sale", -1));
+      saleNextBtn.addEventListener("click", () => changeSectionPage("sale", 1));
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(renderAllSections, 120);
+      });
+
+      loadHomeCatalog().catch((error) => {
+        renderEmptyState(
+          sectionState.new.grid,
+          error.message || "Unable to load newly added plants.",
+        );
+        renderEmptyState(
+          sectionState.sale.grid,
+          error.message || "Unable to load sale plants.",
+        );
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        salePrevBtn.disabled = true;
+        saleNextBtn.disabled = true;
+      });
+    </script>
+  </body>
+</html>

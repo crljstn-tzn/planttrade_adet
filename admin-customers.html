@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Admin Customers</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-admin-inbox.css" />
+    <link rel="stylesheet" href="shared-invoice-modal.css" />
+    <script src="shared-admin-auth.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #24512e;
+        --green-800: #2f6a38;
+        --green-700: #4c8b54;
+        --green-500: #86c087;
+        --green-200: #d8f0c9;
+        --green-120: #e6f7d8;
+        --green-100: #eaf8dd;
+        --cream-50: #f8f9dc;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-strong: #ffffff;
+        --text-900: #254129;
+        --text-700: #59725e;
+        --line: rgba(61, 103, 66, 0.18);
+        --shadow: 0 20px 38px rgba(36, 62, 31, 0.12);
+        --orange: #ff9b1c;
+        --red: #ff4136;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(
+            circle at top right,
+            rgba(203, 239, 184, 0.9),
+            transparent 30%
+          ),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0 1.25rem 1.25rem 0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1.25rem);
+        padding: 1.45rem 1.1rem;
+        border-radius: 0 0 26px 0;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.78) 0%,
+          rgba(232, 246, 214, 0.92) 24%,
+          rgba(49, 103, 58, 0.96) 100%
+        );
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -18% -10%;
+        height: 240px;
+        background: radial-gradient(
+          circle,
+          rgba(171, 219, 158, 0.16),
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+
+      .sidebar-brand {
+        padding: 0.95rem 0.9rem 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      .brand-mark img {
+        width: min(100%, 170px);
+        height: auto;
+        display: block;
+      }
+
+      .brand-copy small {
+        display: block;
+        margin-top: 0.2rem;
+        color: #66816a;
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+
+      .admin-label {
+        margin-top: 1rem;
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 2rem;
+      }
+
+      .sidebar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 50px;
+        padding: 0.85rem 1rem;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--green-900);
+        text-align: left;
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 700;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease,
+          color 0.2s ease;
+      }
+
+      .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-link:hover {
+        transform: translateX(2px);
+      }
+
+      .sidebar-link.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 20px rgba(31, 66, 39, 0.18);
+      }
+
+      .dashboard-main {
+        padding: 1.45rem 0 1.2rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.4rem;
+      }
+
+      .topbar-copy h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1;
+      }
+
+      .topbar-copy p {
+        margin-top: 0.6rem;
+        color: var(--text-700);
+        font-size: 1rem;
+      }
+
+      .topbar-actions {
+        display: grid;
+        justify-items: end;
+        gap: 0.85rem;
+      }
+
+      .topbar-account-row,
+      .topbar-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .topbar-controls {
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        margin-top: 1rem;
+      }
+
+      .search-wrap {
+        position: relative;
+        width: 220px;
+      }
+
+      .search-wrap input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.76rem 2.8rem 0.76rem 1rem;
+        border: 2px solid rgba(77, 129, 78, 0.3);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-900);
+      }
+
+      .search-wrap input::placeholder {
+        color: #7a9377;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        top: 50%;
+        right: 0.9rem;
+        width: 18px;
+        height: 18px;
+        color: #5d8f63;
+        transform: translateY(-50%);
+      }
+
+      .sort-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 44px;
+        padding: 0.2rem 0.2rem 0.2rem 0.95rem;
+        border: 2px solid rgba(77, 129, 78, 0.3);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-700);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .sort-wrap select {
+        min-height: 38px;
+        padding: 0.45rem 2.1rem 0.45rem 0.75rem;
+        border: none;
+        border-radius: 12px;
+        background: rgba(232, 243, 226, 0.88)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235d8f63' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 0.7rem center / 14px;
+        color: var(--text-900);
+        font: inherit;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--green-900);
+        box-shadow: 0 10px 22px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .icon-circle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .admin-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .admin-pill img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        object-fit: cover;
+      }
+
+      .admin-meta {
+        text-align: left;
+        line-height: 1.1;
+      }
+
+      .admin-meta strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .admin-meta span {
+        color: var(--text-700);
+        font-size: 0.83rem;
+      }
+
+      .admin-pill svg {
+        width: 16px;
+        height: 16px;
+        color: var(--text-700);
+      }
+
+      .customer-card {
+        margin-top: 1.2rem;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--surface-strong);
+        border: 1px solid rgba(77, 129, 78, 0.22);
+        box-shadow: var(--shadow);
+      }
+
+      .customer-table-head,
+      .customer-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(140px, 0.9fr) minmax(
+            0,
+            1.55fr
+          ) 72px;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .customer-table-head {
+        padding: 1rem 1.4rem;
+        background: linear-gradient(180deg, var(--green-800), #3d8240);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .customer-table-head .head-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .customer-table-head svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .customer-list {
+        display: grid;
+      }
+
+      .customer-row {
+        padding: 0.9rem 1.4rem;
+        border-top: 1px solid rgba(77, 129, 78, 0.14);
+      }
+
+      .customer-list .customer-row:nth-child(even) {
+        background: linear-gradient(
+          180deg,
+          rgba(203, 245, 186, 0.8),
+          rgba(199, 242, 182, 0.72)
+        );
+      }
+
+      .customer-cell {
+        min-width: 0;
+      }
+
+      .customer-cell::before {
+        display: none;
+        content: attr(data-label);
+      }
+
+      .customer-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.72rem;
+        min-width: 0;
+      }
+
+      .customer-name {
+        font-weight: 700;
+        color: #2d3830;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .customer-email {
+        margin-top: 0.14rem;
+        color: var(--text-700);
+        font-size: 0.8rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .customer-contact {
+        font-weight: 500;
+      }
+
+      .customer-address {
+        color: #334338;
+        line-height: 1.45;
+      }
+
+      .customer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.35rem;
+      }
+
+      .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .action-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .action-btn.view {
+        color: var(--orange);
+      }
+
+      .action-btn.view:hover {
+        background: rgba(255, 155, 28, 0.12);
+      }
+
+      .empty-state {
+        padding: 2.8rem 1.4rem;
+        text-align: center;
+        color: var(--text-700);
+      }
+
+      .modal[hidden] {
+        display: none !important;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 320;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        overflow-y: auto;
+        background: rgba(26, 38, 24, 0.38);
+      }
+
+      .modal-card {
+        width: min(520px, 100%);
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 24px 40px rgba(20, 24, 16, 0.18);
+        overflow: hidden;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.2rem 1.25rem;
+        border-bottom: 1px solid rgba(77, 129, 78, 0.16);
+      }
+
+      .modal-head h2 {
+        font-size: 1.18rem;
+      }
+
+      .modal-head p {
+        margin-top: 0.25rem;
+        color: var(--text-700);
+        font-size: 0.9rem;
+      }
+
+      .close-btn {
+        border: none;
+        background: none;
+        color: var(--text-700);
+        font-size: 1.7rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 0.9rem;
+        padding: 1.25rem;
+      }
+
+      .detail-row {
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+        background: rgba(241, 249, 235, 0.92);
+        border: 1px solid rgba(77, 129, 78, 0.16);
+      }
+
+      .detail-label {
+        display: block;
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .detail-value {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--text-900);
+        font-weight: 600;
+        line-height: 1.45;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0 1.25rem 1.2rem;
+      }
+
+      .ghost-btn {
+        min-height: 44px;
+        padding: 0.75rem 1rem;
+        border: 1px solid rgba(77, 129, 78, 0.18);
+        border-radius: 12px;
+        background: rgba(244, 249, 239, 0.82);
+        color: var(--text-900);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .modal-card.modal-card--history {
+        width: min(760px, 100%);
+        max-height: calc(100vh - 2rem);
+        display: flex;
+        flex-direction: column;
+        padding: 1.2rem 2rem 1.8rem;
+        background: linear-gradient(180deg, #f6f8cf 0%, #fbfbdc 100%);
+        overflow: hidden;
+      }
+
+      .history-toolbar {
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .history-title {
+        margin-top: 0.3rem;
+        color: #0f644d;
+        text-align: center;
+        font-size: clamp(1.65rem, 4vw, 2.15rem);
+        font-weight: 800;
+      }
+
+      .history-shell {
+        margin-top: 1.8rem;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.85);
+        border: 1px solid rgba(132, 132, 132, 0.35);
+      }
+
+      .history-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .history-table th,
+      .history-table td {
+        padding: 1rem 1.25rem;
+      }
+
+      .history-table thead th {
+        color: #5f5f5f;
+        font-size: 0.88rem;
+        font-weight: 800;
+        text-align: center;
+        background: rgba(243, 243, 243, 0.92);
+      }
+
+      .history-table thead th:first-child,
+      .history-table tbody td:first-child {
+        text-align: left;
+      }
+
+      .history-table tbody tr {
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .history-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.96);
+      }
+
+      .history-table tbody tr + tr {
+        border-top: 1px solid rgba(163, 163, 163, 0.45);
+      }
+
+      .history-table tbody td {
+        color: #5f5f5f;
+        font-size: 0.94rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      .history-row.is-selected {
+        background: rgba(255, 255, 255, 0.98);
+      }
+
+      .history-empty td {
+        color: var(--text-700);
+        text-align: center !important;
+        cursor: default;
+      }
+
+      @media (max-width: 1180px) {
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .topbar-actions {
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .dashboard-shell {
+          grid-template-columns: 1fr;
+          padding: 0 1rem 1rem;
+        }
+
+        .sidebar {
+          position: static;
+          min-height: auto;
+          border-radius: 0 0 24px 24px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .customer-table-head {
+          display: none;
+        }
+
+        .customer-row {
+          grid-template-columns: 1fr;
+          gap: 0.85rem;
+        }
+
+        .customer-cell {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .customer-cell::before {
+          display: inline;
+          color: var(--text-700);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          flex-shrink: 0;
+        }
+
+        .customer-actions {
+          justify-content: flex-start;
+        }
+
+        .search-wrap {
+          width: 100%;
+        }
+
+        .modal-card.modal-card--history {
+          padding: 1rem 1rem 1.25rem;
+        }
+
+        .history-shell {
+          margin-top: 1.2rem;
+          overflow-x: auto;
+        }
+
+        .history-table {
+          min-width: 460px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .brand-mark img {
+          width: min(100%, 140px);
+          height: auto;
+        }
+
+        .topbar-actions {
+          justify-items: stretch;
+        }
+
+        .topbar-account-row,
+        .topbar-controls {
+          width: 100%;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+
+        .admin-pill {
+          width: fit-content;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <a class="brand-mark" href="home.html" aria-label="PlantTrade Home">
+            <img src="images/Admin logo.png" alt="PlantTrade Admin Logo" />
+          </a>
+          <div class="admin-label">Admin Account</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <a class="sidebar-link" href="admin-dashboard.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v6h-7zM4 15h7v3H4z"
+              />
+            </svg>
+            Overview
+          </a>
+          <a class="sidebar-link" href="admin-products.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 6h15l-1.5 9h-12zM6 6L4 3M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z"
+              />
+            </svg>
+            Products
+          </a>
+          <a class="sidebar-link active" href="admin-customers.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1"
+              />
+            </svg>
+            Customers
+          </a>
+          <a class="sidebar-link" href="admin-transactions.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10V5m0 14v-3m9-4a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            Transactions
+          </a>
+          <a class="sidebar-link" href="admin-reports.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 17v-6m4 6V7m4 10V4M5 19h14"
+              />
+            </svg>
+            Reports
+          </a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <h1>Customers</h1>
+            <p id="customerCount">0 customers registered</p>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="topbar-account-row">
+              <button
+                class="icon-circle"
+                type="button"
+                aria-label="Notifications"
+              >
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"
+                  />
+                </svg>
+              </button>
+
+              <div class="admin-pill">
+                <img
+                  data-profile-avatar
+                  data-default-src="images/plant1.jpg"
+                  src="images/plant1.jpg"
+                  alt="Admin avatar"
+                />
+                <span class="admin-meta">
+                  <strong>Cayla C.</strong>
+                  <span>Admin</span>
+                </span>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="topbar-controls">
+              <div class="search-wrap">
+                <input id="searchInput" type="search" placeholder="Search" />
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-4.35-4.35M10.8 18a7.2 7.2 0 100-14.4 7.2 7.2 0 000 14.4z"
+                  />
+                </svg>
+              </div>
+
+              <label class="sort-wrap" for="sortSelect">
+                <span>Sort</span>
+                <select id="sortSelect" aria-label="Sort customers table">
+                  <option value="recent">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="name-asc">Name A-Z</option>
+                  <option value="name-desc">Name Z-A</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </header>
+
+        <section class="customer-card">
+          <div class="customer-table-head">
+            <div class="head-name">
+              <svg
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1"
+                />
+              </svg>
+              <span>Name</span>
+            </div>
+            <div>Contact No.</div>
+            <div>Customer Address</div>
+            <div></div>
+          </div>
+
+          <div class="customer-list" id="customerList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="detailModal" hidden>
+      <div
+        class="modal-card modal-card--history"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <div class="history-toolbar">
+          <button
+            class="close-btn"
+            id="modalClose"
+            type="button"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <h2 class="history-title" id="modalTitle">Customer Purchase History</h2>
+
+        <div class="history-shell">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>ORDER ID</th>
+                <th>DATE</th>
+                <th>AMOUNT</th>
+              </tr>
+            </thead>
+            <tbody id="historyList"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-admin-inbox.js"></script>
+    <script src="shared-invoice-modal.js"></script>
+    <script>
+      const CUSTOMERS_ENDPOINT = "api/admin-customers.php";
+      const SELLER_INFO = {
+        name: "Marga's Garden",
+        addressLines: ["Sitio Mabatano, Purok 7", "Guinobatan, 4503", "Albay"],
+      };
+
+      const customerCount = document.getElementById("customerCount");
+      const searchInput = document.getElementById("searchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const customerList = document.getElementById("customerList");
+      const detailModal = document.getElementById("detailModal");
+      const historyList = document.getElementById("historyList");
+      const modalClose = document.getElementById("modalClose");
+
+      let customers = [];
+      let activeHistoryCustomer = null;
+      let activeHistoryEntries = [];
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      async function loadCustomersFromServer() {
+        const response = await fetch(CUSTOMERS_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          !result.success ||
+          !Array.isArray(result.customers)
+        ) {
+          throw new Error(result.message || "Unable to load customers.");
+        }
+
+        customers = result.customers;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function splitAddressLines(value) {
+        return String(value || "")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
+      }
+
+      function formatHistoryAmount(value) {
+        return Number(value || 0).toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      function getCustomerPurchaseHistory(customerId) {
+        const customer = customers.find((entry) => entry.id === customerId);
+        return Array.isArray(customer?.purchaseHistory)
+          ? cloneData(customer.purchaseHistory)
+          : [];
+      }
+
+      function buildInvoicePayload(customer, entry) {
+        return {
+          invoiceNumber: entry.invoiceNumber,
+          orderDate: entry.orderDate,
+          deliveryDate: entry.deliveryDate || entry.orderDate,
+          issuedTo: {
+            name: customer.name || "Customer",
+            addressLines: splitAddressLines(customer.address),
+          },
+          issuedFrom: SELLER_INFO,
+          items: Array.isArray(entry.items) ? cloneData(entry.items) : [],
+          total: Number(entry.total || 0),
+        };
+      }
+
+      function compareText(a, b) {
+        return String(a || "").localeCompare(String(b || ""), undefined, {
+          sensitivity: "base",
+        });
+      }
+
+      function sortCustomers(items) {
+        const sorted = [...items];
+
+        switch (sortSelect?.value || "name-asc") {
+          case "recent":
+            sorted.sort((a, b) => Number(b.dbId || 0) - Number(a.dbId || 0));
+            break;
+          case "oldest":
+            sorted.sort((a, b) => Number(a.dbId || 0) - Number(b.dbId || 0));
+            break;
+          case "name-desc":
+            sorted.sort((a, b) => compareText(b.name, a.name));
+            break;
+          case "name-asc":
+          default:
+            sorted.sort((a, b) => compareText(a.name, b.name));
+            break;
+        }
+
+        return sorted;
+      }
+
+      function getFilteredCustomers() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        if (!query) {
+          return sortCustomers(customers);
+        }
+
+        return sortCustomers(
+          customers.filter((customer) =>
+            [
+              customer.name,
+              customer.email,
+              customer.contact,
+              customer.address,
+            ].some((value) => String(value).toLowerCase().includes(query)),
+          ),
+        );
+      }
+
+      function renderCount() {
+        const total = customers.length;
+        customerCount.textContent = `${total} ${total === 1 ? "customer" : "customers"} registered`;
+      }
+
+      function renderCustomers() {
+        const visibleCustomers = getFilteredCustomers();
+
+        if (!visibleCustomers.length) {
+          customerList.innerHTML = `<div class="empty-state">No customers match your search.</div>`;
+          return;
+        }
+
+        customerList.innerHTML = visibleCustomers
+          .map(
+            (customer) => `
+              <article class="customer-row">
+                <div class="customer-cell" data-label="Name">
+                  <div class="customer-profile">
+                    <span>
+                      <div class="customer-name">${escapeHtml(customer.name)}</div>
+                      <div class="customer-email">${escapeHtml(customer.email)}</div>
+                    </span>
+                  </div>
+                </div>
+                <div class="customer-cell customer-contact" data-label="Contact No.">
+                  ${escapeHtml(customer.contact)}
+                </div>
+                <div class="customer-cell customer-address" data-label="Customer Address">
+                  ${escapeHtml(customer.address)}
+                </div>
+                <div class="customer-cell customer-actions" data-label="Actions">
+                  <button class="action-btn view" type="button" data-action="view" data-id="${escapeHtml(customer.id)}" aria-label="View ${escapeHtml(customer.name)} purchase history">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M9 8h6m3 13H6a2 2 0 01-2-2V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2z" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function openModal(customerId) {
+        const customer = customers.find((item) => item.id === customerId);
+
+        if (!customer) {
+          return;
+        }
+
+        const history = getCustomerPurchaseHistory(customerId);
+        activeHistoryCustomer = customer;
+        activeHistoryEntries = history;
+
+        if (!history.length) {
+          historyList.innerHTML = `
+            <tr class="history-empty">
+              <td colspan="3">No purchase history available for this customer yet.</td>
+            </tr>
+          `;
+        } else {
+          historyList.innerHTML = history
+            .map(
+              (entry, index) => `
+                <tr class="history-row${index === 0 ? " is-selected" : ""}" data-history-index="${index}" tabindex="0">
+                  <td>${escapeHtml(entry.invoiceNumber)}</td>
+                  <td>${escapeHtml(entry.orderDate)}</td>
+                  <td>${escapeHtml(formatHistoryAmount(entry.total))}</td>
+                </tr>
+              `,
+            )
+            .join("");
+        }
+
+        detailModal.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        detailModal.hidden = true;
+        document.body.style.overflow = "";
+      }
+
+      function renderPage() {
+        renderCount();
+        renderCustomers();
+      }
+
+      searchInput.addEventListener("input", renderCustomers);
+      sortSelect.addEventListener("change", renderCustomers);
+
+      customerList.addEventListener("click", async (event) => {
+        const actionButton = event.target.closest("[data-action]");
+
+        if (!actionButton) {
+          return;
+        }
+
+        const { action, id } = actionButton.dataset;
+
+        if (action === "view") {
+          openModal(id);
+          return;
+        }
+      });
+
+      modalClose.addEventListener("click", closeModal);
+
+      historyList.addEventListener("click", (event) => {
+        const row = event.target.closest("[data-history-index]");
+        if (!row || !activeHistoryCustomer) {
+          return;
+        }
+
+        const index = Number(row.dataset.historyIndex);
+        const entry = activeHistoryEntries[index];
+
+        if (!entry) {
+          return;
+        }
+
+        closeModal();
+        window.PlantTradeInvoiceModal.open(
+          buildInvoicePayload(activeHistoryCustomer, entry),
+        );
+      });
+
+      historyList.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") {
+          return;
+        }
+
+        const row = event.target.closest("[data-history-index]");
+        if (!row) {
+          return;
+        }
+
+        event.preventDefault();
+        row.click();
+      });
+
+      detailModal.addEventListener("click", (event) => {
+        if (event.target === detailModal) {
+          closeModal();
+        }
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !detailModal.hidden) {
+          closeModal();
+        }
+      });
+
+      async function initAdminCustomers() {
+        try {
+          await loadCustomersFromServer();
+          renderPage();
+        } catch (error) {
+          customerCount.textContent = "Customers unavailable";
+          customerList.innerHTML = `<div class="empty-state">${escapeHtml(error.message || "Unable to load customer data.")}</div>`;
+        }
+      }
+
+      initAdminCustomers();
+    </script>
+  </body>
+</html>

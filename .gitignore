@@ -1,0 +1,18 @@
+node_modules/
+
+# Local runtime logs
+*.log
+php-server.err.log
+php-server.log
+
+# Windows / editor metadata
+desktop.ini
+.DS_Store
+.vscode/
+
+# Local database/runtime files
+data/
+
+# Local app secrets
+api/chatbot.config.php
+

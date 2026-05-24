@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - About Marga's Garden</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-cart-popup.css" />
+    <script src="shared-customer-auth.js"></script>
+    <script src="shared-store-chatbot.js" defer></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #214d29;
+        --green-800: #2d5a2d;
+        --green-700: #417347;
+        --green-100: #dce7ce;
+        --cream-50: #f7f2e2;
+        --cream-100: #efe7d1;
+        --cream-200: #e3d7bc;
+        --card: #fffdf6;
+        --text-900: #30402f;
+        --text-700: #61705b;
+        --text-600: #7b846f;
+        --accent: #b8754f;
+        --shadow: 0 20px 40px rgba(68, 74, 44, 0.08);
+        --radius-xl: 30px;
+        --radius-lg: 24px;
+        --radius-md: 18px;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: #fbf7eb;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: linear-gradient(180deg, #fbf7eb 0%, #f5eeda 100%);
+        color: var(--text-900);
+      }
+
+      a {
+        color: inherit;
+      }
+
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.2rem 4rem;
+        background: rgba(45, 90, 45, 0.96);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 24px rgba(21, 37, 22, 0.12);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        text-decoration: none;
+        font-family: "Mirza", cursive;
+        font-size: 2.3rem;
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+
+      .logo img {
+        width: 30px;
+        height: 30px;
+      }
+
+      .mobile-menu-toggle {
+        display: none;
+        border: none;
+        background: none;
+        cursor: pointer;
+      }
+
+      .mobile-menu-toggle svg {
+        width: 28px;
+        height: 28px;
+        color: white;
+      }
+
+      .nav-menu {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+      }
+
+      .nav-menu a {
+        color: white;
+        text-decoration: none;
+        font-size: 1.05rem;
+        font-weight: 500;
+        opacity: 0.82;
+        transition: opacity 0.25s ease;
+      }
+
+      .nav-menu a:hover,
+      .nav-menu a.active {
+        opacity: 1;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+
+      .cart-icon,
+      .user-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: opacity 0.25s ease;
+      }
+
+      .cart-icon:hover,
+      .user-icon:hover {
+        opacity: 0.85;
+      }
+
+      .cart-icon {
+        position: relative;
+      }
+
+      .cart-icon svg,
+      .user-icon svg {
+        width: 22px;
+        height: 22px;
+        color: white;
+      }
+
+      .user-icon img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      }
+
+      .cart-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 18px;
+        height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: var(--accent);
+        color: white;
+        font-size: 0.7rem;
+        font-weight: 700;
+      }
+
+      .about-page {
+        width: min(1200px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: 1rem 0 4rem;
+      }
+
+      .page-stack {
+        display: grid;
+        gap: 1.35rem;
+      }
+
+      .section-card {
+        border-radius: var(--radius-xl);
+        background: var(--cream-50);
+        border: 1px solid rgba(188, 170, 130, 0.35);
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin-bottom: 0.8rem;
+        color: #6B5446;
+        font-size: 0.72rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .section-label {
+        margin-bottom: 0.8rem;
+        color: #a4906f;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .hero-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(290px, 0.9fr);
+        gap: 1.2rem;
+        padding: 1rem;
+      }
+
+      .hero-copy {
+        padding: 1.15rem 1.15rem 1.1rem;
+      }
+
+      .hero-title {
+        max-width: 15ch;
+        margin-bottom: 1rem;
+        color: #2D5A2D;
+        font-family: "Mirza";
+        font-size:65px;
+        line-height: 0.98;
+        font-weight: 700;
+      }
+
+      .hero-text {
+        max-width: 50ch;
+        color: var(--text-700);
+        line-height: 1.75;
+        font-size: 1rem;
+      }
+
+      .hero-panel {
+        padding: 1rem;
+        border-radius: 24px;
+        background: rgba(255, 253, 246, 0.92);
+        border: 1px solid rgba(190, 179, 150, 0.45);
+      }
+
+      .hero-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .hero-fact {
+        padding: 0.95rem;
+        border-radius: var(--radius-md);
+        background: white;
+        border: 1px solid rgba(194, 182, 150, 0.38);
+      }
+
+      .hero-fact span {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--text-600);
+        font-size: 0.72rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .hero-fact strong {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: var(--green-800);
+        font-size: 1.05rem;
+        line-height: 1.15;
+      }
+
+      .hero-fact p {
+        color: var(--text-700);
+        font-size: 0.84rem;
+        line-height: 1.5;
+      }
+
+      .story-card {
+        padding: 1.2rem;
+      }
+
+      .story-header {
+        margin-bottom: 1rem;
+      }
+
+      .story-title,
+      .values-title,
+      .milestones-title,
+      .contact-title {
+        color: var(--text-900);
+        font-family: "Mirza", sans-serif;
+        font-size: clamp(1.9rem, 5vw, 2.9rem);
+        line-height: 1.06;
+        font-weight: 700;
+      }
+
+      .story-primary {
+        display: grid;
+        grid-template-columns: minmax(0, 1.02fr) minmax(300px, 0.98fr);
+        gap: 1rem;
+        align-items: stretch;
+        margin-bottom: 1rem;
+      }
+
+      .story-copy,
+      .story-followup {
+        padding: 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 253, 246, 0.78);
+        border: 1px solid rgba(197, 186, 156, 0.35);
+      }
+
+      .story-copy p,
+      .story-followup p,
+      .milestone-card p,
+      .value-card p,
+      .contact-copy p,
+      .contact-note {
+        color: var(--text-700);
+        line-height: 1.72;
+      }
+
+      .story-visual-main {
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .image-card {
+        overflow: hidden;
+        border-radius: 22px;
+        background: #dfe6d7;
+        border: 1px solid rgba(194, 182, 150, 0.28);
+      }
+
+      .image-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .story-visual-main .image-card {
+        min-height: 280px;
+      }
+
+      .story-secondary {
+        display: grid;
+        grid-template-columns: minmax(280px, 0.95fr) minmax(0, 1.05fr);
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .story-collage {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
+      }
+
+      .story-collage .image-card {
+        min-height: 180px;
+      }
+
+      .story-collage--three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .story-collage--three .image-card {
+        aspect-ratio: 1 / 1;
+        min-height: 0;
+      }
+
+      .quote-pill {
+        margin-top: 1rem;
+        display: inline-block;
+        padding: 0.8rem 1rem;
+        border-radius: 999px;
+        border: 2px solid #d0a175;
+        background: #f5e9d7;
+        color: #6a5645;
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .values-block,
+      .milestones-block {
+        padding: 0.5rem 0.2rem;
+      }
+
+      .values-header,
+      .milestones-header {
+        margin-bottom: 1rem;
+      }
+
+      .values-grid,
+      .milestones-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .value-card,
+      .milestone-card {
+        padding: 1.2rem 1rem;
+        border-radius: 22px;
+        background: var(--card);
+        border: 1px solid rgba(197, 186, 156, 0.42);
+        box-shadow: 0 14px 28px rgba(68, 74, 44, 0.05);
+      }
+
+      .value-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        margin-bottom: 0.8rem;
+        border-radius: 999px;
+        background: var(--green-800);
+        color: white;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      .value-card h3,
+      .milestone-card h3 {
+        margin-bottom: 0.55rem;
+        color: var(--text-900);
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.35;
+      }
+
+      .milestone-year {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        margin-bottom: 0.85rem;
+        padding: 0.4rem 0.75rem;
+        border-radius: 999px;
+        background: var(--green-100);
+        color: var(--green-800);
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+
+      .contact-shell {
+        padding: 1rem;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(145deg, #2f6031 0%, #467d4b 100%);
+        box-shadow: 0 26px 46px rgba(39, 63, 40, 0.2);
+      }
+
+      .contact-panel {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+        gap: 1rem;
+        align-items: stretch;
+      }
+
+      .contact-copy {
+        padding: 0.9rem 0.7rem 0.7rem;
+        color: white;
+      }
+
+      .contact-copy .section-label {
+        color: rgba(242, 238, 220, 0.74);
+      }
+
+      .contact-title {
+        max-width: 12ch;
+        margin-bottom: 0.9rem;
+        color: white;
+      }
+
+      .contact-copy p {
+        max-width: 50ch;
+        color: rgba(255, 255, 255, 0.84);
+      }
+
+      .contact-list {
+        display: grid;
+        gap: 0.9rem;
+      }
+
+      .contact-message-wrap {
+        margin-top: 1rem;
+      }
+
+      .contact-detail {
+        padding: 1rem 1.1rem;
+        border-radius: 18px;
+        background: #f2ead6;
+        color: var(--text-900);
+        border: 1px solid rgba(234, 222, 191, 0.5);
+      }
+
+      .contact-detail span {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--text-600);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .contact-detail strong {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: var(--green-800);
+        font-size: 0.98rem;
+        line-height: 1.35;
+      }
+
+      .contact-detail p {
+        color: var(--text-700);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .contact-message-card {
+        padding: 1rem 1.1rem 1.1rem;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(234, 222, 191, 0.5);
+        box-shadow: 0 14px 26px rgba(35, 64, 36, 0.08);
+      }
+
+      .contact-message-card span {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--text-600);
+        font-size: 0.72rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 700;
+      }
+
+      .contact-message-card h3 {
+        color: var(--green-800);
+        font-size: 1.2rem;
+        line-height: 1.25;
+      }
+
+      .contact-message-card p {
+        margin-top: 0.45rem;
+        color: var(--text-700);
+        font-size: 0.9rem;
+        line-height: 1.55;
+      }
+
+      .contact-message-form {
+        margin-top: 0.95rem;
+        display: grid;
+        gap: 0.8rem;
+      }
+
+      .contact-message-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.8rem;
+      }
+
+      .contact-message-field {
+        display: grid;
+        gap: 0.38rem;
+      }
+
+      .contact-message-field.full {
+        grid-column: 1 / -1;
+      }
+
+      .contact-message-field label {
+        color: var(--green-800);
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .contact-message-field input,
+      .contact-message-field select,
+      .contact-message-field textarea {
+        width: 100%;
+        border-radius: 14px;
+        border: 1px solid rgba(84, 120, 76, 0.18);
+        background: #fcfcf8;
+        padding: 0.8rem 0.9rem;
+        font: inherit;
+        color: var(--text-900);
+      }
+
+      .contact-message-field textarea {
+        min-height: 135px;
+        resize: vertical;
+      }
+
+      .contact-message-field input:focus,
+      .contact-message-field select:focus,
+      .contact-message-field textarea:focus {
+        outline: 2px solid rgba(67, 111, 69, 0.12);
+        border-color: rgba(67, 111, 69, 0.28);
+      }
+
+      .contact-message-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .contact-message-hint {
+        color: var(--text-700);
+        font-size: 0.83rem;
+        line-height: 1.5;
+      }
+
+      .contact-message-hint a {
+        color: var(--green-800);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .contact-message-hint a:hover {
+        text-decoration: underline;
+      }
+
+      .contact-message-submit {
+        border: none;
+        border-radius: 999px;
+        background: var(--green-800);
+        color: white;
+        padding: 0.8rem 1.3rem;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .contact-message-status {
+        min-height: 1.2rem;
+        color: var(--green-800);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .contact-message-status.is-error {
+        color: #b84d2f;
+      }
+
+      .contact-thread-card {
+        margin-top: 1rem;
+        padding: 1rem 1.1rem 1.1rem;
+        border-radius: 18px;
+        background: rgba(247, 251, 241, 0.96);
+        border: 1px solid rgba(201, 220, 182, 0.7);
+        box-shadow: 0 14px 26px rgba(35, 64, 36, 0.06);
+      }
+
+      .contact-thread-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.8rem;
+      }
+
+      .contact-thread-head h4 {
+        color: var(--green-800);
+        font-size: 1rem;
+      }
+
+      .contact-thread-meta {
+        margin-top: 0.2rem;
+        color: var(--text-700);
+        font-size: 0.82rem;
+      }
+
+      .contact-thread-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 78px;
+        padding: 0.38rem 0.7rem;
+        border-radius: 999px;
+        background: rgba(74, 129, 70, 0.12);
+        color: var(--green-800);
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .contact-thread-list {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 0.95rem;
+        max-height: 320px;
+        overflow-y: auto;
+        padding-right: 0.25rem;
+      }
+
+      .contact-thread-empty {
+        color: var(--text-700);
+        font-size: 0.88rem;
+        line-height: 1.55;
+      }
+
+      .contact-thread-message {
+        max-width: min(100%, 420px);
+        padding: 0.8rem 0.9rem;
+        border-radius: 16px;
+        background: #ffffff;
+        border: 1px solid rgba(84, 120, 76, 0.12);
+      }
+
+      .contact-thread-message--customer {
+        margin-left: auto;
+        background: rgba(67, 111, 69, 0.12);
+        border-color: rgba(67, 111, 69, 0.16);
+      }
+
+      .contact-thread-message-role {
+        margin-bottom: 0.25rem;
+        color: var(--green-800);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .contact-thread-message-copy {
+        color: var(--text-900);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        white-space: pre-wrap;
+      }
+
+      .contact-thread-message-time {
+        margin-top: 0.38rem;
+        color: var(--text-700);
+        font-size: 0.76rem;
+      }
+
+      @media (max-width: 980px) {
+        .header {
+          padding: 1.2rem 2rem;
+        }
+
+        .mobile-menu-toggle {
+          display: block;
+        }
+
+        .nav-menu {
+          position: fixed;
+          top: 0;
+          left: -100%;
+          width: min(280px, 72vw);
+          height: 100vh;
+          flex-direction: column;
+          gap: 1.5rem;
+          padding: 5rem 2rem 2rem;
+          background: rgba(45, 90, 45, 0.98);
+          transition: left 0.28s ease;
+        }
+
+        .nav-menu.active {
+          left: 0;
+        }
+
+        .about-page {
+          width: min(100% - 1.25rem, 1200px);
+          padding-top: 0.9rem;
+        }
+
+        .hero-card,
+        .story-primary,
+        .story-secondary,
+        .contact-panel {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-title,
+        .contact-title {
+          max-width: none;
+        }
+
+        .values-grid,
+        .milestones-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .story-collage--three {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 640px) {
+        .header {
+          padding: 1.2rem 1.5rem;
+        }
+
+        .logo {
+          font-size: 2.3rem;
+        }
+
+        .logo img {
+          width: 30px;
+          height: 30px;
+        }
+
+        .hero-card,
+        .story-card,
+        .contact-shell {
+          padding: 0.8rem;
+        }
+
+        .hero-copy,
+        .story-copy,
+        .story-followup,
+        .contact-copy {
+          padding: 0.85rem;
+        }
+
+        .hero-facts,
+        .story-collage,
+        .story-collage--three,
+        .contact-message-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-title {
+          font-size: 2.2rem;
+        }
+
+        .story-title,
+        .values-title,
+        .milestones-title,
+        .contact-title {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <a class="logo" href="home.html">
+        <img src="images/logo.svg" alt="PlantTrade Logo" />
+        PlantTrade
+      </a>
+
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+      </button>
+
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="plants.html">Plants</a></li>
+          <li><a href="about.html" class="active">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-right">
+        <div class="cart-wrapper">
+          <div class="cart-icon" id="cartIcon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </div>
+        </div>
+
+        <div class="user-icon" id="userIcon">
+          <img
+            data-profile-avatar
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+            alt="Profile avatar"
+          />
+        </div>
+      </div>
+    </header>
+
+    <main class="about-page">
+      <div class="page-stack">
+        <section class="hero-card section-card">
+          <div class="hero-copy">
+            <p class="eyebrow">About Marga's Garden</p>
+            <h1 class="hero-title">
+              Rooted in Albay, grown with care since 2019.
+            </h1>
+            <p class="hero-text">
+              Marga's Garden began in 2019 at Purok 7, Bubulusan, Guinobatan,
+              Albay as a small backyard nursery built on patience, curiosity,
+              and a genuine love for growing plants that thrive in everyday
+              spaces.
+            </p>
+          </div>
+
+          <aside class="hero-panel">
+            <p class="section-label">At a Glance</p>
+            <div class="hero-facts">
+              <div class="hero-fact">
+                <span>Started</span>
+                <strong>2019</strong>
+                <p>
+                  First grown from a modest home nursery with carefully raised
+                  seedlings.
+                </p>
+              </div>
+              <div class="hero-fact">
+                <span>Based In</span>
+                <strong>Guinobatan</strong>
+                <p>
+                  Purok 7, Bubulusan, Albay, serving local growers and plant
+                  lovers.
+                </p>
+              </div>
+              <div class="hero-fact">
+                <span>Specialty</span>
+                <strong>Healthy Stock</strong>
+                <p>
+                  Fruiting trees, ornamentals, grafted varieties, and garden
+                  staples.
+                </p>
+              </div>
+              <div class="hero-fact">
+                <span>Promise</span>
+                <strong>Friendly Advice</strong>
+                <p>
+                  Clear recommendations for choosing, planting, and caring for
+                  every order.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="story-card section-card" id="story">
+          <div class="story-header">
+            <p class="section-label">Our Story</p>
+            <h2 class="story-title">
+              From backyard beginnings to a trusted local nursery.
+            </h2>
+          </div>
+
+          <div class="story-primary">
+            <article class="story-copy">
+              <p>
+                The garden started with a few rows of seedlings and a simple
+                goal: to raise plants that feel strong, healthy, and ready for
+                real homes. Over time, neighbors began asking for
+                recommendations, families came looking for fruiting trees, and
+                Marga's Garden grew into a dependable stop for growers who value
+                quality and honest guidance.
+              </p>
+            </article>
+
+            <div class="story-visual-main">
+              <div class="image-card">
+                <img
+                  src="images/About_Images/About_Image1.png"
+                  alt="Marga's Garden nursery view"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="story-secondary">
+            <div class="story-collage story-collage--three">
+              <div class="image-card">
+                <img
+                  src="images/About_Images/About_Image2.png"
+                  alt="Marga's Garden plant collection"
+                />
+              </div>
+              <div class="image-card">
+                <img
+                  src="images/About_Images/About_Image3.png"
+                  alt="Plants prepared for customers"
+                />
+              </div>
+              <div class="image-card">
+                <img
+                  src="images/About_Images/About_Image4.png"
+                  alt="Healthy nursery stock at Marga's Garden"
+                />
+              </div>
+            </div>
+
+            <article class="story-followup">
+              <p>
+                Today, Marga's Garden is known for locally acclimated
+                selections, practical care advice, and a calm shopping
+                experience that feels personal. Each plant is chosen with
+                long-term growth in mind, from beginner-friendly ornamentals to
+                productive grafted and budded varieties.
+              </p>
+              <p style="margin-top: 1rem">
+                The nursery continues to grow through word of mouth, returning
+                customers, and a hands-on approach that values strong roots,
+                healthy leaves, and thoughtful service over shortcuts.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="values-block">
+          <div class="values-header">
+            <p class="section-label">What Matters Here</p>
+            <h2 class="values-title">
+              A garden built around healthy plants and helpful service.
+            </h2>
+          </div>
+
+          <div class="values-grid">
+            <article class="value-card">
+              <div class="value-number">01</div>
+              <h3>Plants chosen with intention</h3>
+              <p>
+                Stock is selected for vigor, root health, and suitability for
+                Philippine growing conditions, so customers bring home plants
+                that are ready to adapt and thrive.
+              </p>
+            </article>
+
+            <article class="value-card">
+              <div class="value-number">02</div>
+              <h3>Guidance that stays practical</h3>
+              <p>
+                Recommendations stay simple and honest, whether someone needs
+                help choosing pot sizes, understanding watering routines, or
+                deciding which variety best fits their space.
+              </p>
+            </article>
+
+            <article class="value-card">
+              <div class="value-number">03</div>
+              <h3>A warm local experience</h3>
+              <p>
+                More than a plant shop, Marga's Garden aims to feel welcoming,
+                approachable, and personal, giving customers the confidence to
+                keep growing after they leave.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="milestones-block">
+          <div class="milestones-header">
+            <p class="section-label">How We Grew</p>
+            <h2 class="milestones-title">A few milestones along the way.</h2>
+          </div>
+
+          <div class="milestones-grid">
+            <article class="milestone-card">
+              <div class="milestone-year">2019</div>
+              <h3>The first rows were planted</h3>
+              <p>
+                Marga's Garden started in Purok 7, Bubulusan, Guinobatan, Albay
+                with a small collection of starter plants and a focus on careful
+                day-to-day growing.
+              </p>
+            </article>
+
+            <article class="milestone-card">
+              <div class="milestone-year">2022</div>
+              <h3>The selection expanded</h3>
+              <p>
+                Demand from repeat customers helped the nursery grow its range
+                to include more grafted fruiting trees, ornamentals, and
+                resilient specialty varieties.
+              </p>
+            </article>
+
+            <article class="milestone-card">
+              <div class="milestone-year">Today</div>
+              <h3>Still growing with the community</h3>
+              <p>
+                The garden continues to serve plant lovers who want dependable
+                stock, friendly advice, and a buying experience grounded in care
+                rather than guesswork.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="contact-shell" id="contact">
+          <div class="contact-panel">
+            <div class="contact-copy">
+              <p class="section-label">Contact Marga's Garden</p>
+              <h2 class="contact-title">
+                Visit the garden or send a message anytime.
+              </h2>
+              <p>
+                For plant availability, pickup coordination, and care questions,
+                Marga's Garden stays reachable through friendly local support
+                and flexible scheduling throughout the week.
+              </p>
+            </div>
+
+            <div class="contact-list">
+              <article class="contact-detail">
+                <span>Location</span>
+                <strong>Purok 7, Bubulusan, Guinobatan, Albay</strong>
+                <p>
+                  A quiet neighborhood nursery with a focus on healthy,
+                  ready-to-grow plants.
+                </p>
+              </article>
+
+              <article class="contact-detail">
+                <span>Hours</span>
+                <strong>Monday to Saturday, 8:00 AM to 5:30 PM</strong>
+                <p>
+                  Walk-ins, scheduled pickups, and daytime plant viewing are
+                  welcome.
+                </p>
+              </article>
+
+              <article class="contact-detail">
+                <span>Reach Us</span>
+                <strong>margasgarden.ph@gmail.com | 0917 845 2743</strong>
+                <p>
+                  Best for inquiries, order updates, and recommendations before
+                  purchasing.
+                </p>
+              </article>
+
+            </div>
+          </div>
+
+          <div class="contact-message-wrap">
+            <section class="contact-message-card">
+              <span>Message Admin</span>
+              <h3>Send your concern to admin.</h3>
+
+              <form class="contact-message-form" id="contactMessageForm">
+                <div class="contact-message-field">
+                  <label for="contactMessageBody">Message</label>
+                  <textarea
+                    id="contactMessageBody"
+                    name="message"
+                    maxlength="600"
+                    placeholder="Write your concern here."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="contact-message-actions">
+                  <p class="contact-message-hint">
+                    Replies will appear in
+                    <a href="profile.html#notifications">My Notifications</a>.
+                  </p>
+                  <button class="contact-message-submit" type="submit">
+                    Send Message
+                  </button>
+                </div>
+
+                <div
+                  class="contact-message-status"
+                  id="contactMessageStatus"
+                  aria-live="polite"
+                ></div>
+              </form>
+
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="shared-cart-storage.js"></script>
+    <script src="shared-cart-popup.js"></script>
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script>
+      const PROFILE_ENDPOINT = "api/profile.php";
+      const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+      const navMenu = document.getElementById("navMenu");
+      const contactMessageForm = document.getElementById("contactMessageForm");
+      const contactMessageBody = document.getElementById("contactMessageBody");
+      const contactMessageStatus = document.getElementById("contactMessageStatus");
+      const contactMessageSubmit = contactMessageForm.querySelector(
+        ".contact-message-submit",
+      );
+
+      mobileMenuToggle.addEventListener("click", () => {
+        navMenu.classList.toggle("active");
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          !navMenu.contains(event.target) &&
+          !mobileMenuToggle.contains(event.target)
+        ) {
+          navMenu.classList.remove("active");
+        }
+      });
+
+      document.querySelectorAll(".nav-menu a").forEach((link) => {
+        link.addEventListener("click", () => {
+          navMenu.classList.remove("active");
+        });
+      });
+
+      document.getElementById("userIcon").addEventListener("click", () => {
+        window.location.href = "profile.html";
+      });
+
+      function setContactMessageStatus(message, isError = false) {
+        contactMessageStatus.textContent = message;
+        contactMessageStatus.classList.toggle("is-error", isError);
+      }
+
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function loadCustomerProfile() {
+        const response = await fetch(PROFILE_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.profile) {
+          throw new Error(result.message || "Unable to load your profile.");
+        }
+
+        return {
+          name: String(result.profile.name || "").trim(),
+          email: String(result.profile.email || "").trim(),
+          phone: String(result.profile.phone || "").trim(),
+          address: String(result.profile.address || "").trim(),
+          username: String(result.profile.username || "").trim(),
+        };
+      }
+
+      if (window.PlantTradeMessaging) {
+        const messaging = window.PlantTradeMessaging;
+        let hydratedCustomerProfile = null;
+
+        function getMessagingCustomer() {
+          const storedCustomer = messaging.getCurrentCustomerProfile();
+          if (
+            storedCustomer.name &&
+            storedCustomer.email &&
+            (!hydratedCustomerProfile ||
+              (storedCustomer.name === hydratedCustomerProfile.name &&
+                storedCustomer.email === hydratedCustomerProfile.email))
+          ) {
+            return storedCustomer;
+          }
+
+          return hydratedCustomerProfile || storedCustomer;
+        }
+
+        contactMessageForm.addEventListener("submit", async (event) => {
+          event.preventDefault();
+
+          let currentCustomer = getMessagingCustomer();
+
+          if (!currentCustomer.name || !currentCustomer.email) {
+            try {
+              hydratedCustomerProfile = await loadCustomerProfile();
+              currentCustomer = getMessagingCustomer();
+            } catch (error) {
+              setContactMessageStatus(
+                error.message || "Unable to load your profile right now.",
+                true,
+              );
+              return;
+            }
+          }
+
+          if (!currentCustomer.name || !currentCustomer.email) {
+            setContactMessageStatus(
+              "Please complete your profile details first before sending a message.",
+              true,
+            );
+            return;
+          }
+
+          if (!contactMessageBody.value.trim()) {
+            setContactMessageStatus(
+              "Please write your message before sending.",
+              true,
+            );
+            return;
+          }
+
+          try {
+            messaging.sendCustomerMessage({
+              name: currentCustomer.name,
+              email: currentCustomer.email,
+              phone: currentCustomer.phone,
+              address: currentCustomer.address,
+              message: contactMessageBody.value,
+            });
+            contactMessageBody.value = "";
+            setContactMessageStatus(
+              "Message sent to admin. Replies will appear in My Notifications.",
+            );
+          } catch (error) {
+            setContactMessageStatus(
+              error.message || "Unable to send your message right now.",
+              true,
+            );
+          }
+        });
+
+        loadCustomerProfile()
+          .then((profile) => {
+            hydratedCustomerProfile = profile;
+          })
+          .catch(() => {
+            hydratedCustomerProfile = null;
+          });
+      }
+    </script>
+  </body>
+</html>

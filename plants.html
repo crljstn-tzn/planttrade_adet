@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Browse Plants</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Mirza:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="shared-cart-popup.css" />
+    <link rel="stylesheet" href="shared-feedback-popup.css" />
+    <script src="shared-customer-auth.js"></script>
+    <script src="shared-store-chatbot.js" defer></script>
+    <style>
+      *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+      html { background: #eff8da; }
+
+      :root {
+        --green-dark: #2d5a2d;
+        --green-mid: #2d9e8e;
+        --cream: #FAFEE6;
+        --cream-dark: #f0f4d8;
+        --sidebar-bg: #ffffff;
+        --text-dark: #2a2a2a;
+        --text-muted: #6b7280;
+        --accent: #c46b47;
+        --border: #e5e7eb;
+        --sidebar-width: 300px;
+      }
+
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background: radial-gradient(circle at top right, rgba(203, 239, 184, 0.9), transparent 30%),
+        linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      
+        color: var(--text-dark);
+        overflow-x: hidden;
+      }
+
+      /* ── HEADER ── */
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 200;
+        background: rgba(45, 90, 45, 0.96);
+        backdrop-filter: blur(8px);
+        padding: 1.2rem 4rem;
+        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        font-family: "Mirza", cursive;
+        font-size: 2.3rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        letter-spacing: 0;
+      }
+
+      .logo img { width: 30px; height: 30px; }
+
+      .nav-menu {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+      }
+
+      .nav-menu a {
+        color: white;
+        text-decoration: none;
+        font-size: 1.05rem;
+        font-weight: 500;
+        transition: opacity 0.3s ease;
+      }
+
+      .nav-menu a:hover,
+      .nav-menu a.active { opacity: 0.8; }
+
+      .header-right {
+        display: flex; align-items: center; gap: 1.5rem;
+      }
+
+      .icon-btn {
+        background: transparent; border: none; cursor: pointer;
+        color: white; width: 40px; height: 40px;
+        display: flex; align-items: center; justify-content: center;
+        position: relative; transition: opacity 0.3s ease;
+        border-radius: 999px;
+      }
+
+      .icon-btn:hover { opacity: 0.8; }
+      .icon-btn svg { width: 28px; height: 28px; }
+
+      .icon-btn img {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      }
+
+      .cart-badge {
+        position: absolute; top: -4px; right: -4px;
+        background: var(--accent); color: white;
+        border-radius: 50%; width: 20px; height: 20px;
+        font-size: 0.75rem; font-weight: 600;
+        display: flex; align-items: center; justify-content: center;
+      }
+
+      /* ── LAYOUT ── */
+      .page-wrapper {
+        display: flex;
+        max-width: 1560px;
+        margin: 0 auto;
+        padding: 2.5rem 3rem;
+        gap: 2.5rem;
+        min-height: calc(100vh - 76px);
+      }
+
+      /* ── SIDEBAR ── */
+      .sidebar {
+        flex: 0 0 var(--sidebar-width);
+        background: var(--sidebar-bg);
+        border-radius: 14px;
+        padding: 1.75rem;
+        height: fit-content;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+        position: sticky;
+        top: 88px;
+      }
+
+      .search-row {
+        display: flex; gap: 0.5rem; margin-bottom: 2rem;
+      }
+
+      .search-row input {
+        flex: 1; padding: 0.65rem 1rem;
+        border: 1.5px solid var(--border); border-radius: 8px;
+        font-family: inherit; font-size: 0.9rem;
+        background: #fafafa; color: var(--text-dark);
+        transition: border-color 0.2s;
+      }
+
+      .search-row input:focus { outline: none; border-color: var(--green-mid); }
+      .search-row input::placeholder { color: #aab; }
+
+      .search-row button {
+        background: var(--green-dark); color: white;
+        border: none; border-radius: 8px;
+        padding: 0.65rem 1.1rem;
+        font-family: inherit; font-size: 0.9rem; font-weight: 600;
+        cursor: pointer; transition: background 0.2s;
+      }
+
+      .search-row button:hover { background: #3a7a3a; }
+
+      .sidebar-section { margin-bottom: 1.75rem; }
+
+      .sidebar-label {
+        font-size: 0.82rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.8px;
+        color: var(--text-muted); margin-bottom: 0.9rem;
+      }
+
+      /* Categories (tabs) */
+      .cat-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+
+      .cat-tab {
+        padding: 0.5rem 0.65rem;
+        border-radius: 7px;
+        border: none;
+        background: transparent; color: var(--text-dark);
+        font-family: inherit; font-size: 0.92rem;
+        cursor: pointer; transition: all 0.15s;
+        font-weight: 400;
+        line-height: 1.3;
+        min-width: 0;
+        text-align: center;
+        word-break: break-word;
+      }
+
+      .cat-tab:hover { background: #f0f4ec; color: var(--green-dark); }
+
+      .cat-tab.active {
+        background: #e8f5e9;
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+
+      /* Plant sub-list */
+      .plant-sub-list {
+        display: none;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+
+      .plant-sub-list.visible { display: grid; }
+
+      .plant-sub-item {
+        padding: 0.5rem 0.65rem;
+        border-radius: 7px;
+        cursor: pointer;
+        font-size: 0.92rem;
+        color: var(--text-dark);
+        transition: all 0.15s;
+        font-weight: 400;
+        line-height: 1.3;
+        min-width: 0;
+        text-align: center;
+        word-break: break-word;
+      }
+
+      .plant-sub-item:hover { background: #f0f4ec; color: var(--green-dark); }
+
+      .plant-sub-item.active {
+        background: #e8f5e9;
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+
+      .sidebar-divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+      /* Filters label */
+      .filters-label {
+        font-size: 0.82rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.8px;
+        color: var(--text-muted); margin-bottom: 0.9rem;
+      }
+
+      /* Type filter checkboxes */
+      .type-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+
+      .type-chip {
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0.5rem 0.65rem;
+        border-radius: 7px;
+        cursor: pointer; font-size: 0.92rem; color: var(--text-dark);
+        transition: all 0.15s;
+        font-weight: 400;
+        line-height: 1.3;
+        min-width: 0;
+        text-align: center;
+        word-break: break-word;
+      }
+
+      .type-chip input[type="checkbox"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+
+      .type-chip:hover { background: #f0f4ec; color: var(--green-dark); }
+
+      .type-chip.active {
+        background: #e8f5e9;
+        color: var(--green-dark);
+        font-weight: 600;
+      }
+
+      .type-chip span { pointer-events: none; }
+      
+
+      /* Price range */
+      .price-label-row {
+        font-size: 0.82rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.8px;
+        color: var(--text-muted); margin-bottom: 0.75rem;
+      }
+
+      .price-inputs {
+        display: flex; align-items: center; gap: 0.5rem;
+      }
+
+      .price-input {
+        flex: 1; padding: 0.5rem 0.6rem;
+        border: 1.5px solid var(--border); border-radius: 7px;
+        font-family: inherit; font-size: 0.85rem;
+        color: var(--text-dark); background: #fafafa;
+      }
+
+      .price-input:focus { outline: none; border-color: var(--green-mid); }
+
+      .price-sep { color: var(--text-muted); font-size: 1.1rem; }
+
+      /* ── MAIN CONTENT ── */
+      .content { flex: 1; min-width: 0; }
+
+      .breadcrumb {
+        font-size: 0.88rem; color: #4A4A3A;
+        margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.4rem;
+      }
+
+      .breadcrumb a {
+        color: #4A4A3A; text-decoration: none;
+        transition: color 0.2s;
+      }
+
+      .breadcrumb a:hover { color: var(--green-dark); }
+      .breadcrumb .sep { color: #ccc; }
+      .breadcrumb .current { color: var(--text-dark); font-weight: 500; }
+
+      .content-top {
+        display: flex; align-items: flex-end;
+        justify-content: space-between;
+        margin-bottom: 1.75rem; gap: 1rem;
+      }
+
+      .page-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem; font-weight: 700;
+        color: #4A4A3A; line-height: 1.1;
+      }
+
+      .sort-wrap {
+        display: flex; align-items: center; gap: 0.5rem;
+      }
+
+      .sort-select {
+        padding: 0.55rem 2.2rem 0.55rem 1rem;
+        border: 1.5px solid var(--border); border-radius: 20px;
+        font-family: inherit; font-size: 0.88rem;
+        background: white; cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23555' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat; background-position: right 0.8rem center;
+        color: var(--text-dark);
+        transition: border-color 0.2s;
+      }
+
+      .sort-select:focus { outline: none; border-color: var(--green-mid); }
+
+      /* ── PRODUCTS GRID ── */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1.4rem 1.25rem;
+      }
+
+      @media (max-width: 1400px) { .products-grid { grid-template-columns: repeat(4, 1fr); } }
+      @media (max-width: 1100px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 800px)  { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 520px)  { .products-grid { grid-template-columns: 1fr; } }
+
+      .product-tile {
+        cursor: pointer;
+      }
+
+      .product-card {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        transition: transform 0.22s, box-shadow 0.22s;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      }
+
+      .product-tile:hover .product-card {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      }
+
+      .product-img-wrap {
+        width: 100%; aspect-ratio: 1/1;
+        background: var(--cream-dark);
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+      }
+
+      .product-img-wrap img {
+        width: 100%; height: 100%; object-fit: cover;
+        transition: transform 0.3s;
+      }
+
+      .product-tile:hover .product-img-wrap img { transform: scale(1.05); }
+
+      .product-info {
+        padding: 0.75rem 0.35rem 0;
+        text-align: center;
+      }
+
+      .product-name {
+        font-size: 0.92rem; font-weight: 500;
+        color: var(--text-dark); line-height: 1.35;
+      }
+
+      .product-price {
+        font-size: 0.9rem; font-weight: 600;
+        color: var(--green-dark); margin-top: 0.2rem;
+      }
+
+      /* Empty state */
+      .empty-state {
+        grid-column: 1 / -1;
+        text-align: center; padding: 4rem 2rem;
+        color: var(--text-muted);
+      }
+
+      .empty-state svg { width: 64px; height: 64px; opacity: 0.25; margin-bottom: 1rem; }
+      .empty-state p { font-size: 1.05rem; }
+
+      /* ── RESPONSIVE SIDEBAR ── */
+      @media (max-width: 900px) {
+        .page-wrapper { flex-direction: column; padding: 1.5rem 1.25rem; }
+        .sidebar { position: static; width: 100%; flex: none; }
+        .header { padding: 1.2rem 2rem; }
+        .nav-menu { gap: 1.5rem; }
+      }
+
+      @media (max-width: 640px) {
+        .header { padding: 1.2rem 1.5rem; }
+        .logo { font-size: 2.3rem; }
+      }
+
+      /* ── CART POPUP ── */
+      .cart-popup {
+        position: absolute; top: calc(100% + 12px); right: 0;
+        background: #f5f1e8; border: 2.5px solid #4a4a3a;
+        border-radius: 10px; width: 400px; max-height: 480px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+        display: none; flex-direction: column; z-index: 300;
+      }
+
+      .cart-popup.active { display: flex; }
+
+      .cart-popup::before {
+        content: ''; position: absolute; top: -9px; right: 18px;
+        border-left: 9px solid transparent; border-right: 9px solid transparent;
+        border-bottom: 9px solid #4a4a3a;
+      }
+
+      .cart-header {
+        padding: 0.9rem 1.25rem;
+        border-bottom: 1.5px solid #d4c5a9;
+        display: flex; justify-content: space-between; align-items: center;
+      }
+
+      .cart-title { font-size: 1.1rem; font-weight: 600; color: #4a4a3a; }
+
+      .cart-close {
+        background: none; border: none; font-size: 1.4rem;
+        color: #4a4a3a; cursor: pointer; line-height: 1;
+        transition: color 0.2s;
+      }
+
+      .cart-close:hover { color: var(--accent); }
+
+      .cart-body {
+        flex: 1; overflow-y: auto;
+        padding: 0.75rem 1.25rem; max-height: 260px;
+      }
+
+      .cart-item {
+        display: flex; gap: 0.75rem; padding: 0.65rem 0;
+        border-bottom: 1px solid #e8dfc8;
+      }
+
+      .cart-item:last-child { border-bottom: none; }
+
+      .cart-item-checkbox {
+        width: 17px; height: 17px; cursor: pointer;
+        accent-color: var(--accent); flex-shrink: 0; margin-top: 3px;
+      }
+
+      .cart-item-image {
+        width: 56px; height: 56px; object-fit: cover;
+        border-radius: 6px; background: white; flex-shrink: 0;
+      }
+
+      .cart-item-info { flex: 1; min-width: 0; }
+      .cart-item-name { font-size: 0.88rem; font-weight: 500; color: #4a4a3a; margin-bottom: 0.2rem; }
+      .cart-item-price { font-size: 0.82rem; color: #6b5446; margin-bottom: 0.4rem; }
+
+      .cart-item-controls { display: flex; gap: 0.4rem; align-items: center; }
+
+      .cart-item-size {
+        padding: 0.25rem 0.45rem; border: 1px solid #d4c5a9;
+        border-radius: 4px; background: white;
+        font-size: 0.73rem; color: #4a4a3a; cursor: pointer;
+      }
+
+      .cart-item-quantity {
+        display: flex; align-items: center; gap: 0.3rem;
+        background: white; border: 1px solid #d4c5a9;
+        border-radius: 4px; padding: 0.15rem;
+      }
+
+      .qty-btn {
+        background: #f5f1e8; border: none; width: 20px; height: 20px;
+        border-radius: 3px; cursor: pointer; font-size: 0.9rem; color: #4a4a3a;
+        display: flex; align-items: center; justify-content: center;
+        transition: background 0.2s;
+      }
+
+      .qty-btn:hover { background: #e8dfc8; }
+
+      .qty-input {
+        width: 28px; text-align: center; border: none;
+        background: transparent; font-size: 0.82rem; color: #4a4a3a;
+      }
+
+      .cart-item-total { font-weight: 600; color: #4a4a3a; font-size: 0.88rem; margin-top: 0.2rem; }
+
+      .cart-footer {
+        padding: 0.85rem 1.25rem;
+        border-top: 1.5px solid #d4c5a9; background: #ebe5d6;
+      }
+
+      .cart-subtotal {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 0.65rem; font-size: 0.95rem;
+      }
+
+      .cart-subtotal span:first-child { color: #4a4a3a; font-weight: 500; }
+      .cart-subtotal span:last-child { font-weight: 700; color: #4a4a3a; font-size: 1.05rem; }
+
+      .cart-actions {
+        display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      }
+
+      .cart-actions-left { display: flex; align-items: center; gap: 0.6rem; }
+
+      .select-all-wrapper { display: flex; align-items: center; gap: 0.3rem; }
+      .select-all-wrapper input { width: 15px; height: 15px; cursor: pointer; accent-color: var(--accent); }
+      .select-all-wrapper label { font-size: 0.82rem; color: #4a4a3a; cursor: pointer; white-space: nowrap; }
+
+      .delete-btn {
+        background: #8b6f47; color: white; border: none;
+        padding: 0.38rem 0.8rem; border-radius: 4px;
+        font-size: 0.78rem; font-weight: 600; cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .delete-btn:hover { background: #6b5446; }
+
+      .checkout-btn {
+        background: var(--accent); color: white; border: none;
+        padding: 0.45rem 1.1rem; border-radius: 6px;
+        font-size: 0.88rem; font-weight: 600; cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      .checkout-btn:hover { background: #d47750; }
+
+      .cart-empty { text-align: center; padding: 1.5rem 1rem; color: #6b5446; }
+      .cart-empty-icon { font-size: 2.2rem; margin-bottom: 0.4rem; opacity: 0.5; }
+      .cart-empty p { font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+
+    <!-- HEADER -->
+    <header class="header">
+      <a class="logo" href="home.html">
+        <img src="images/logo.svg" alt="PlantTrade Logo" />
+        PlantTrade
+      </a>
+
+      <nav>
+        <ul class="nav-menu">
+          <li><a href="plants.html" class="active">Plants</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="about.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-right">
+        <div class="cart-wrapper">
+          <button class="icon-btn" id="cartIcon">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+
+          <!-- Cart Popup -->
+          <div class="cart-popup" id="cartPopup" hidden aria-hidden="true">
+            <div class="cart-header">
+              <h3 class="cart-title">Shopping Cart</h3>
+              <button class="cart-close" id="cartClose">&times;</button>
+            </div>
+            <div class="cart-body" id="cartItems">
+              <div class="cart-item">
+                <input type="checkbox" class="cart-item-checkbox item-checkbox" />
+                <img src="images/Plants/Budded/budded_american_lemon.png" alt="Fidilis Leaf Fig" class="cart-item-image"/>
+                <div class="cart-item-info">
+                  <div class="cart-item-name">Fidilis Leaf Fig</div>
+                  <div class="cart-item-price">₱15.00</div>
+                  <div class="cart-item-controls">
+                    <select class="cart-item-size">
+                      <option>Small</option><option>Medium</option><option>Large</option><option>XL</option>
+                    </select>
+                    <div class="cart-item-quantity">
+                      <button class="qty-btn qty-minus">−</button>
+                      <input type="text" class="qty-input" value="1" readonly/>
+                      <button class="qty-btn qty-plus">+</button>
+                    </div>
+                  </div>
+                  <div class="cart-item-total">₱15.00</div>
+                </div>
+              </div>
+              <div class="cart-item">
+                <input type="checkbox" class="cart-item-checkbox item-checkbox" />
+                <img src="images/Plants/coconut_trees/tacunan_dwarf.png" alt="Monstera" class="cart-item-image"/>
+                <div class="cart-item-info">
+                  <div class="cart-item-name">Monstera</div>
+                  <div class="cart-item-price">₱5.00</div>
+                  <div class="cart-item-controls">
+                    <select class="cart-item-size">
+                      <option>Small</option><option selected>Medium</option><option>Large</option><option>XL</option>
+                    </select>
+                    <div class="cart-item-quantity">
+                      <button class="qty-btn qty-minus">−</button>
+                      <input type="text" class="qty-input" value="1" readonly/>
+                      <button class="qty-btn qty-plus">+</button>
+                    </div>
+                  </div>
+                  <div class="cart-item-total">₱5.00</div>
+                </div>
+              </div>
+            </div>
+            <div class="cart-footer">
+              <div class="cart-subtotal">
+                <span>Subtotal</span>
+                <span id="cartSubtotal">₱20.00</span>
+              </div>
+              <div class="cart-actions">
+                <div class="cart-actions-left">
+                  <div class="select-all-wrapper">
+                    <input type="checkbox" id="selectAll"/>
+                    <label for="selectAll">Select All</label>
+                  </div>
+                  <button class="delete-btn" id="deleteSelected">Delete</button>
+                </div>
+                <button class="checkout-btn">Checkout</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="icon-btn" onclick="window.location.href='profile.html'">
+          <img
+            data-profile-avatar
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+            alt="Profile avatar"
+          />
+        </button>
+      </div>
+    </header>
+
+    <!-- PAGE WRAPPER -->
+    <div class="page-wrapper">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="search-row">
+          <input type="text" id="searchInput" placeholder="Search Products...."/>
+          <button id="searchBtn">Search</button>
+        </div>
+
+        <!-- Categories -->
+        <div class="sidebar-section">
+          <div class="sidebar-label">Categories</div>
+          <div class="cat-tabs" id="catTabs"></div>
+        </div>
+
+        <!-- Plants sub-list (shown when category selected) -->
+        <div class="sidebar-section" id="plantsSectionWrap" style="display:none;">
+          <div class="sidebar-label" id="plantsSubLabel">Plants</div>
+          <div class="plant-sub-list visible" id="plantSubList"></div>
+        </div>
+
+        <!-- Varieties sub-list (shown when plant selected) -->
+        <div class="sidebar-section" id="varietiesSectionWrap" style="display:none;">
+          <div class="sidebar-label" id="varietiesSubLabel">Varieties</div>
+          <div class="plant-sub-list visible" id="varietySubList"></div>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <!-- Filters -->
+        <div class="sidebar-section">
+          <div class="filters-label">Filters</div>
+
+          <div class="sidebar-label">Type</div>
+          <div class="type-grid" style="margin-bottom:1.25rem;">
+            <label class="type-chip"><input type="checkbox"/><span>Grafted</span></label>
+            <label class="type-chip"><input type="checkbox"/><span>Marcotted</span></label>
+            <label class="type-chip"><input type="checkbox"/><span>Budded</span></label>
+            <label class="type-chip"><input type="checkbox"/><span>Cutting</span></label>
+            <label class="type-chip"><input type="checkbox"/><span>Seed-Grown</span></label>
+          </div>
+
+          <div class="price-label-row">Price Range</div>
+          <div class="price-inputs">
+            <input type="number" class="price-input" placeholder="₱ MIN" id="minPrice"/>
+            <span class="price-sep">—</span>
+            <input type="number" class="price-input" placeholder="₱ MAX" id="maxPrice"/>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="content">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" id="breadcrumb">
+          <a href="home.html">Home</a>
+          <span class="sep">/</span>
+          <a href="plants.html">Plants</a>
+          <span class="sep bc-sep-cat" style="display:none;">/</span>
+          <span class="bc-cat" style="display:none;"></span>
+          <span class="sep bc-sep-plant" style="display:none;">/</span>
+          <span class="bc-plant" style="display:none;"></span>
+          <span class="sep bc-sep-variety" style="display:none;">/</span>
+          <span class="bc-variety current" style="display:none;"></span>
+        </div>
+
+        <div class="content-top">
+          <h1 class="page-title" id="pageTitle">Plants</h1>
+          <div class="sort-wrap">
+            <select class="sort-select" id="sortSelect">
+              <option value="newest" selected>Sort by: Newest</option>
+              <option value="name-asc">Sort by: Name A-Z</option>
+              <option value="name-desc">Sort by: Name Z-A</option>
+              <option value="price-asc">Sort by: Price Low-High</option>
+              <option value="price-desc">Sort by: Price High-Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+          <!-- populated by JS -->
+        </div>
+      </main>
+    </div>
+
+    <script src="shared-cart-storage.js"></script>
+    <script src="shared-cart-popup.js"></script>
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-feedback-popup.js"></script>
+    <script>
+    // ─────────────────────────────────────────────
+    // DATA
+    // ─────────────────────────────────────────────
+    let DATA = {};
+
+    // ─────────────────────────────────────────────
+    // STATE
+    // ─────────────────────────────────────────────
+    let state = { cat: null, plant: null };
+
+    // ─────────────────────────────────────────────
+    // DOM REFS
+    // ─────────────────────────────────────────────
+    const catTabs          = document.getElementById('catTabs');
+    const plantsSectionWrap= document.getElementById('plantsSectionWrap');
+    const plantsSubLabel   = document.getElementById('plantsSubLabel');
+    const plantSubList     = document.getElementById('plantSubList');
+    const varietiesSectionWrap = document.getElementById('varietiesSectionWrap');
+    const varietiesSubLabel= document.getElementById('varietiesSubLabel');
+    const varietySubList   = document.getElementById('varietySubList');
+    const productsGrid     = document.getElementById('productsGrid');
+    const pageTitle        = document.getElementById('pageTitle');
+
+    const bcSepCat    = document.querySelector('.bc-sep-cat');
+    const bcCat       = document.querySelector('.bc-cat');
+    const bcSepPlant  = document.querySelector('.bc-sep-plant');
+    const bcPlant     = document.querySelector('.bc-plant');
+    const bcSepVariety= document.querySelector('.bc-sep-variety');
+    const bcVariety   = document.querySelector('.bc-variety');
+    const typeFilters = document.querySelectorAll('.type-grid input[type="checkbox"]');
+    const sortSelect = document.getElementById('sortSelect');
+    const sortOptions = Array.from(sortSelect.options);
+    const minPriceInput = document.getElementById('minPrice');
+    const maxPriceInput = document.getElementById('maxPrice');
+
+    // ─────────────────────────────────────────────
+    // RENDER HELPERS
+    // ─────────────────────────────────────────────
+    function makePlaceholderImg(name) {
+      // Generates a simple colored placeholder SVG when real images are missing
+      const colors = ['#a8d5a2','#b8e0b8','#c5deb8','#d4e8c2','#e0eed0'];
+      const col = colors[name.length % colors.length];
+      return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='${encodeURIComponent(col)}'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='14' font-family='sans-serif' fill='%23555'%3E${encodeURIComponent(name)}%3C/text%3E%3C/svg%3E`;
+    }
+
+    function renderCard(item) {
+      const tile = document.createElement('div');
+      tile.className = 'product-tile';
+      tile.innerHTML = `
+        <div class="product-card">
+          <div class="product-img-wrap">
+            <img src="${item.img}" alt="${item.name}"
+              onerror="this.src='${makePlaceholderImg(item.name)}'"/>
+          </div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">${item.name}</div>
+          ${item.price ? `<div class="product-price">₱${item.price}.00</div>` : ''}
+        </div>`;
+      return tile;
+    }
+
+    function getSelectedType() {
+      const selected = Array.from(typeFilters).find(filter => filter.checked);
+      if (!selected) return null;
+      const label = selected.closest('.type-chip')?.querySelector('span');
+      return label ? label.textContent.trim() : null;
+    }
+
+    function varietyMatchesType(variety, typeName) {
+      if (!typeName) return true;
+      return Array.isArray(variety.types) && variety.types.includes(typeName);
+    }
+
+    function getSelectedSort() {
+      return sortSelect.value;
+    }
+
+    function isVarietyViewActive() {
+      const searchQuery = document.getElementById('searchInput').value.trim();
+      return Boolean(state.plant || searchQuery);
+    }
+
+    function getPriceRange() {
+      const min = Number(minPriceInput.value);
+      const max = Number(maxPriceInput.value);
+      return {
+        min: Number.isFinite(min) && minPriceInput.value !== '' ? min : null,
+        max: Number.isFinite(max) && maxPriceInput.value !== '' ? max : null,
+      };
+    }
+
+    function varietyMatchesPrice(variety) {
+      const price = Number(variety?.price || 0);
+      const { min, max } = getPriceRange();
+      if (min != null && price < min) return false;
+      if (max != null && price > max) return false;
+      return true;
+    }
+
+    function sortPlants(plantNames) {
+      const selectedSort = getSelectedSort();
+      const items = [...plantNames];
+
+      if (selectedSort === 'name-asc') {
+        items.sort((a, b) => a.localeCompare(b));
+      } else if (selectedSort === 'name-desc') {
+        items.sort((a, b) => b.localeCompare(a));
+      }
+
+      return items;
+    }
+
+    function sortVarieties(varieties) {
+      const selectedSort = getSelectedSort();
+      const items = [...varieties];
+
+      if (selectedSort === 'name-asc') {
+        items.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (selectedSort === 'name-desc') {
+        items.sort((a, b) => b.name.localeCompare(a.name));
+      } else if (selectedSort === 'price-asc') {
+        items.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      } else if (selectedSort === 'price-desc') {
+        items.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+      }
+
+      return items;
+    }
+
+    function syncSortState() {
+      const allowPriceSort = isVarietyViewActive();
+      sortOptions.forEach(option => {
+        const isPriceSort = option.value === 'price-asc' || option.value === 'price-desc';
+        option.disabled = isPriceSort && !allowPriceSort;
+        option.hidden = isPriceSort && !allowPriceSort;
+      });
+
+      if (!allowPriceSort && (sortSelect.value === 'price-asc' || sortSelect.value === 'price-desc')) {
+        sortSelect.value = 'newest';
+      }
+    }
+
+    function renderCurrentView() {
+      syncSortState();
+
+      const searchQuery = document.getElementById('searchInput').value.trim();
+      if (searchQuery) {
+        doSearch();
+        return;
+      }
+
+      const activeCategory = state.cat && DATA[state.cat]
+        ? state.cat
+        : getFirstVisibleCategory();
+
+      if (!activeCategory) {
+        state = { cat: null, plant: null };
+        pageTitle.textContent = 'Plants';
+        showFilteredEmpty('No plants match the current filters.');
+        updateBreadcrumb();
+        return;
+      }
+
+      if (state.plant && state.cat === activeCategory) {
+        const matchingPlants = getFilteredPlantNames(activeCategory);
+        if (matchingPlants.includes(state.plant)) {
+          selectPlant(activeCategory, state.plant);
+          return;
+        }
+      }
+
+      selectCategory(activeCategory);
+    }
+
+    function plantMatchesType(plant, typeName) {
+      if (!typeName) return true;
+      if (Array.isArray(plant.types) && plant.types.includes(typeName)) return true;
+      return (plant.varieties || []).some(variety => varietyMatchesType(variety, typeName));
+    }
+
+    function getFilteredPlantNames(catKey) {
+      const selectedType = getSelectedType();
+      return sortPlants(Object.keys(DATA[catKey].plants).filter(plantName =>
+        plantMatchesType(DATA[catKey].plants[plantName], selectedType)
+      ));
+    }
+
+    function getFilteredVarieties(catKey, plantName) {
+      const selectedType = getSelectedType();
+      const varieties = DATA[catKey].plants[plantName].varieties || [];
+      return sortVarieties(
+        varieties.filter(variety =>
+          varietyMatchesType(variety, selectedType) && varietyMatchesPrice(variety)
+        )
+      );
+    }
+
+    function getProductViewUrl(catKey, plantName, variety) {
+      const params = new URLSearchParams({
+        cat: catKey,
+        plant: plantName,
+        variety: variety.name,
+        price: String(variety.price || 0),
+        img: String(variety.img || ''),
+      });
+      return 'plant-view.html?' + params.toString();
+    }
+
+    function openProductView(catKey, plantName, variety) {
+      window.location.href = getProductViewUrl(catKey, plantName, variety);
+    }
+
+    function clearGrid() { productsGrid.innerHTML = ''; }
+
+    function showEmpty() {
+      clearGrid();
+      const el = document.createElement('div');
+      el.className = 'empty-state';
+      el.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg><p>Select a category to browse plants.</p>`;
+      productsGrid.appendChild(el);
+    }
+
+    function showFilteredEmpty(message) {
+      clearGrid();
+      const el = document.createElement('div');
+      el.className = 'empty-state';
+      el.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 3c-.77-1.33-2.69-1.33-3.46 0L3.2 16c-.77 1.33.19 3 1.73 3z"/></svg><p>${message}</p>`;
+      productsGrid.appendChild(el);
+    }
+
+    // ─────────────────────────────────────────────
+    // BREADCRUMB
+    // ─────────────────────────────────────────────
+    function updateBreadcrumb() {
+      if (state.cat) {
+        bcSepCat.style.display = ''; bcCat.style.display = '';
+        bcCat.textContent = DATA[state.cat].label;
+      } else {
+        bcSepCat.style.display = 'none'; bcCat.style.display = 'none';
+      }
+
+      if (state.plant) {
+        bcSepPlant.style.display = ''; bcPlant.style.display = '';
+        bcPlant.textContent = state.plant;
+      } else {
+        bcSepPlant.style.display = 'none'; bcPlant.style.display = 'none';
+      }
+
+      bcSepVariety.style.display = 'none'; bcVariety.style.display = 'none';
+    }
+
+    // ─────────────────────────────────────────────
+    // SELECT CATEGORY
+    // ─────────────────────────────────────────────
+    function selectCategory(catKey) {
+      state = { cat: catKey, plant: null };
+      syncSortState();
+      const catData = DATA[catKey];
+      const plantNames = getFilteredPlantNames(catKey);
+      const selectedType = getSelectedType();
+
+      // Update tab styles
+      document.querySelectorAll('.cat-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.cat === catKey);
+      });
+
+      // Show plants sub-list
+      plantsSubLabel.textContent = 'Plants';
+      plantSubList.innerHTML = plantNames.map(p =>
+        `<div class="plant-sub-item" data-plant="${p}">${p}</div>`
+      ).join('');
+      plantsSectionWrap.style.display = '';
+
+      // Hide varieties
+      varietiesSectionWrap.style.display = 'none';
+      varietySubList.innerHTML = '';
+
+      // Attach plant click handlers
+      plantSubList.querySelectorAll('.plant-sub-item').forEach(el => {
+        el.addEventListener('click', () => selectPlant(catKey, el.dataset.plant));
+      });
+
+      // Show all plants of this category as cards (with first variety image as preview)
+      pageTitle.textContent = catData.label;
+      clearGrid();
+      if (!plantNames.length) {
+        showFilteredEmpty(selectedType
+          ? `No ${catData.label.toLowerCase()} plants are available for the ${selectedType} type.`
+          : `No ${catData.label.toLowerCase()} plants are available right now.`);
+        updateBreadcrumb();
+        return;
+      }
+
+      plantNames.forEach(plantName => {
+        const firstVar = getFilteredVarieties(catKey, plantName)[0];
+        if (!firstVar) return;
+        const card = renderCard({ name: plantName, price: null, img: firstVar.img });
+        card.addEventListener('click', () => selectPlant(catKey, plantName));
+        productsGrid.appendChild(card);
+      });
+
+      if (!productsGrid.children.length) {
+        showFilteredEmpty(
+          `No ${catData.label.toLowerCase()} plants match the current filters.`
+        );
+        updateBreadcrumb();
+        return;
+      }
+
+      updateBreadcrumb();
+    }
+
+    // ─────────────────────────────────────────────
+    // SELECT PLANT → show varieties
+    // ─────────────────────────────────────────────
+    function selectPlant(catKey, plantName) {
+      const varieties = getFilteredVarieties(catKey, plantName);
+      const selectedType = getSelectedType();
+
+      if (!varieties.length) {
+        const { min, max } = getPriceRange();
+        const hasPriceFilter = min != null || max != null;
+        showFilteredEmpty(
+          hasPriceFilter
+            ? `${plantName} has no varieties in the selected price range.`
+            : selectedType
+              ? `${plantName} has no varieties for the ${selectedType} type.`
+              : `${plantName} has no varieties available right now.`
+        );
+        return;
+      }
+
+      state = { cat: catKey, plant: plantName };
+      syncSortState();
+
+      // Highlight active plant
+      plantSubList.querySelectorAll('.plant-sub-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.plant === plantName);
+      });
+
+      // Show varieties sub-list
+      varietiesSubLabel.textContent = plantName + ' Varieties';
+      varietySubList.innerHTML = varieties.map(v =>
+        `<div class="plant-sub-item" data-variety="${v.name}">${v.name}</div>`
+      ).join('');
+      varietiesSectionWrap.style.display = '';
+
+      varietySubList.querySelectorAll('.plant-sub-item').forEach((el) => {
+        const variety = varieties.find((item) => item.name === el.dataset.variety);
+        if (!variety) return;
+        el.addEventListener('click', () => openProductView(catKey, plantName, variety));
+      });
+
+      // Render variety cards
+      pageTitle.textContent = plantName;
+      clearGrid();
+      varieties.forEach(v => {
+        const card = renderCard(v);
+        card.addEventListener('click', () => openProductView(catKey, plantName, v));
+        productsGrid.appendChild(card);
+      });
+
+      updateBreadcrumb();
+    }
+
+    // ─────────────────────────────────────────────
+    // CATEGORY TABS
+    // ─────────────────────────────────────────────
+    function renderCategoryTabs() {
+      const categories = Object.entries(DATA);
+      catTabs.innerHTML = categories.map(([catKey, category]) => {
+        const plantCount = getFilteredPlantNames(catKey).length;
+        const hiddenAttr = plantCount === 0 ? 'style="display:none;"' : '';
+        return `<button type="button" class="cat-tab" data-cat="${catKey}" ${hiddenAttr}>${category.label} (${plantCount})</button>`;
+      }).join('');
+
+      catTabs.querySelectorAll('.cat-tab').forEach(tab => {
+        tab.addEventListener('click', () => selectCategory(tab.dataset.cat));
+      });
+    }
+
+    function getFirstVisibleCategory() {
+      return Object.keys(DATA).find(catKey => getFilteredPlantNames(catKey).length > 0) || null;
+    }
+
+    // Keep type filters single-select while still allowing all to be cleared
+    function syncTypeFilterState() {
+      typeFilters.forEach(filter => {
+        const chip = filter.closest('.type-chip');
+        if (chip) chip.classList.toggle('active', filter.checked);
+      });
+    }
+
+    typeFilters.forEach(filter => {
+      filter.addEventListener('change', () => {
+        if (filter.checked) {
+          typeFilters.forEach(otherFilter => {
+            if (otherFilter !== filter) otherFilter.checked = false;
+          });
+        }
+        syncTypeFilterState();
+        renderCategoryTabs();
+        renderCurrentView();
+      });
+    });
+    syncTypeFilterState();
+    syncSortState();
+
+    sortSelect.addEventListener('change', () => {
+      renderCurrentView();
+    });
+
+    [minPriceInput, maxPriceInput].forEach(input => {
+      input.addEventListener('input', () => {
+        renderCurrentView();
+      });
+    });
+
+    // ─────────────────────────────────────────────
+    // SEARCH
+    // ─────────────────────────────────────────────
+    document.getElementById('searchBtn').addEventListener('click', doSearch);
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doSearch();
+    });
+
+    function doSearch() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      syncSortState();
+      if (!q) {
+        if (state.cat && DATA[state.cat]) {
+          renderCurrentView();
+        } else {
+          showEmpty();
+        }
+        return;
+      }
+      const results = [];
+      const selectedType = getSelectedType();
+      Object.keys(DATA).forEach(catKey => {
+        Object.keys(DATA[catKey].plants).forEach(plantName => {
+          DATA[catKey].plants[plantName].varieties.forEach(v => {
+            if (!varietyMatchesType(v, selectedType) || !varietyMatchesPrice(v)) return;
+            if (v.name.toLowerCase().includes(q) || plantName.toLowerCase().includes(q)) {
+              results.push({ ...v, _cat: catKey, _plant: plantName });
+            }
+          });
+        });
+      });
+      pageTitle.textContent = `Search: "${q}"`;
+      clearGrid();
+      if (!results.length) {
+        showFilteredEmpty('No plant varieties match your search and filters.');
+        return;
+      }
+      sortVarieties(results).forEach(v => {
+        const card = renderCard(v);
+        card.addEventListener('click', () => openProductView(v._cat, v._plant, v));
+        productsGrid.appendChild(card);
+      });
+    }
+
+    async function loadCatalog() {
+      const response = await fetch('api/catalog.php');
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.data) {
+        throw new Error(result.message || 'Unable to load plant catalog.');
+      }
+      DATA = result.data;
+    }
+
+    async function initCatalog() {
+      pageTitle.textContent = 'Loading plants...';
+      showEmpty();
+
+      try {
+        await loadCatalog();
+        syncSortState();
+        renderCategoryTabs();
+
+        const initialCategory = DATA['fruit-bearing'] && getFilteredPlantNames('fruit-bearing').length
+          ? 'fruit-bearing'
+          : getFirstVisibleCategory();
+
+        if (!initialCategory) {
+          pageTitle.textContent = 'Plants';
+          return;
+        }
+
+        selectCategory(initialCategory);
+      } catch (error) {
+        clearGrid();
+        pageTitle.textContent = 'Plants';
+        const el = document.createElement('div');
+        el.className = 'empty-state';
+        el.innerHTML = `<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4m0 4h.01M4.93 19h14.14c1.54 0 2.5-1.67 1.73-3L13.73 3c-.77-1.33-2.69-1.33-3.46 0L3.2 16c-.77 1.33.19 3 1.73 3z"/></svg><p>${error.message || 'Unable to load plant catalog.'}</p>`;
+        productsGrid.appendChild(el);
+      }
+    }
+
+    // ─────────────────────────────────────────────
+    // CART LOGIC
+    // ─────────────────────────────────────────────
+    /*
+    const cartIcon = document.getElementById('cartIcon');
+    const cartPopup = document.getElementById('cartPopup');
+    const cartClose = document.getElementById('cartClose');
+
+    cartIcon.addEventListener('click', e => { e.stopPropagation(); cartPopup.classList.toggle('active'); });
+    cartClose.addEventListener('click', e => { e.stopPropagation(); cartPopup.classList.remove('active'); });
+    cartPopup.addEventListener('click', e => e.stopPropagation());
+    document.addEventListener('click', () => cartPopup.classList.remove('active'));
+
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('qty-plus')) {
+        const input = e.target.parentElement.querySelector('.qty-input');
+        input.value = parseInt(input.value) + 1;
+        updateItemTotal(e.target.closest('.cart-item'));
+      }
+      if (e.target.classList.contains('qty-minus')) {
+        const input = e.target.parentElement.querySelector('.qty-input');
+        if (parseInt(input.value) > 1) { input.value = parseInt(input.value) - 1; updateItemTotal(e.target.closest('.cart-item')); }
+      }
+    });
+
+    function updateItemTotal(cartItem) {
+      const price = parseFloat(cartItem.querySelector('.cart-item-price').textContent.replace('₱',''));
+      const qty = parseInt(cartItem.querySelector('.qty-input').value);
+      cartItem.querySelector('.cart-item-total').textContent = '₱' + (price * qty).toFixed(2);
+      updateSubtotal();
+    }
+
+    function updateSubtotal() {
+      let sub = 0;
+      document.querySelectorAll('.cart-item').forEach(item => {
+        sub += parseFloat(item.querySelector('.cart-item-total').textContent.replace('₱',''));
+      });
+      document.getElementById('cartSubtotal').textContent = '₱' + sub.toFixed(2);
+    }
+
+    const selectAll = document.getElementById('selectAll');
+    selectAll.addEventListener('change', () => {
+      document.querySelectorAll('.item-checkbox').forEach(c => c.checked = selectAll.checked);
+    });
+
+    document.getElementById('deleteSelected').addEventListener('click', () => {
+      const checked = document.querySelectorAll('.item-checkbox:checked');
+      if (!checked.length) {
+        window.PlantTradePopup.notice("Please select plants to delete.", {
+          title: "Nothing Selected",
+          tone: "info",
+          confirmText: "Close",
+        });
+        return;
+      }
+      checked.forEach(c => c.closest('.cart-item').remove());
+      updateSubtotal();
+      selectAll.checked = false;
+      const rem = document.querySelectorAll('.cart-item').length;
+      document.getElementById('cartBadge').textContent = rem;
+      if (!rem) {
+        document.getElementById('cartItems').innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Your cart is empty</p></div>`;
+        document.querySelector('.cart-footer').style.display = 'none';
+      }
+    });
+
+    // ─────────────────────────────────────────────
+    // INIT — auto-select first category
+    // ─────────────────────────────────────────────
+    */
+    initCatalog();
+    </script>
+  </body>
+</html>

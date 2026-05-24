@@ -1,0 +1,2836 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - My Profile</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-invoice-modal.css" />
+    <link rel="stylesheet" href="shared-feedback-popup.css" />
+    <script src="shared-customer-auth.js"></script>
+    <script src="shared-store-chatbot.js" defer></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        background: #fbfae8;
+      }
+
+      :root {
+        --green-900: #234d28;
+        --green-800: #2d5a2d;
+        --green-700: #436f45;
+        --cream-50: #f7f7dc;
+        --cream-100: #f2eed3;
+        --panel: #efe6d3;
+        --panel-strong: #eadfca;
+        --line: rgba(106, 98, 76, 0.28);
+        --text-900: #2f3229;
+        --text-700: #6e6a5c;
+        --white: #ffffff;
+        --shadow: 0 26px 44px rgba(53, 58, 39, 0.08);
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(circle at top left, rgba(255, 255, 255, 0.65), transparent 24%),
+          linear-gradient(180deg, #fbfae8 0%, #f4f1d8 100%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 120;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1.2rem 4rem;
+        min-height: 76px;
+        background: rgba(45, 90, 45, 0.98);
+        box-shadow: 0 10px 26px rgba(22, 38, 22, 0.12);
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        text-decoration: none;
+        font-family: "Mirza", cursive;
+        font-size: 2.3rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .brand img {
+        width: 30px;
+        height: 30px;
+      }
+
+      .header-divider {
+        display: none;
+      }
+
+      .page-title {
+        color: white;
+        flex: 1;
+        text-align: center;
+        font-size: 1.05rem;
+        font-weight: 500;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+      }
+
+      .avatar-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 2px solid rgba(255, 255, 255, 0.42);
+        box-shadow: 0 8px 18px rgba(13, 27, 12, 0.18);
+        flex-shrink: 0;
+      }
+
+      .avatar-link img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .profile-page {
+        width: min(1220px, calc(100% - 2rem));
+        margin: 3.6rem auto 4rem;
+      }
+
+      .profile-layout {
+        display: grid;
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 2.2rem;
+        align-items: start;
+      }
+
+      .profile-nav {
+        position: sticky;
+        top: 6.7rem;
+        display: grid;
+        gap: 0.7rem;
+        padding-top: 4.6rem;
+      }
+
+      .nav-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        width: fit-content;
+        min-height: 48px;
+        padding: 0.78rem 1rem;
+        border: 1px solid rgba(45, 90, 45, 0.14);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--text-900);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      }
+
+      .nav-action svg {
+        width: 19px;
+        height: 19px;
+        color: var(--green-700);
+      }
+
+      .nav-action:hover {
+        transform: translateX(2px);
+      }
+
+      .nav-action.active {
+        background: var(--green-800);
+        color: white;
+      }
+
+      .nav-action.active svg {
+        color: white;
+      }
+
+      .profile-card {
+        min-height: 470px;
+        border-radius: 18px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 36%),
+          var(--panel);
+        border: 1px solid rgba(193, 179, 148, 0.55);
+        box-shadow: var(--shadow);
+        padding: 2.7rem 2.45rem 2.4rem;
+      }
+
+      .profile-top {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.7rem;
+      }
+
+      .profile-photo {
+        width: 82px;
+        height: 82px;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 3px solid rgba(255, 255, 255, 0.78);
+        box-shadow: 0 12px 24px rgba(71, 66, 49, 0.15);
+        background: white;
+        flex-shrink: 0;
+      }
+
+      .profile-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .photo-actions {
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .photo-btn {
+        border: none;
+        background: none;
+        color: var(--green-700);
+        font-size: 0.96rem;
+        font-weight: 500;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .photo-btn:hover {
+        text-decoration: underline;
+      }
+
+      .helper-text {
+        color: var(--text-700);
+        font-size: 0.86rem;
+      }
+
+      .profile-form {
+        display: grid;
+        gap: 0.78rem;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .field-label {
+        font-size: 1rem;
+        font-weight: 500;
+      }
+
+      .field-input {
+        width: 100%;
+        min-height: 36px;
+        padding: 0.48rem 0.85rem;
+        border: 1px solid rgba(122, 115, 96, 0.55);
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-900);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      }
+
+      .field-input[readonly] {
+        background: rgba(255, 255, 255, 0.7);
+      }
+
+      .field-input:focus {
+        outline: none;
+        border-color: var(--green-700);
+        box-shadow: 0 0 0 3px rgba(67, 111, 69, 0.12);
+        background: white;
+      }
+
+      .password-field-group {
+        position: relative;
+      }
+
+      .password-field-input {
+        padding-right: 3rem;
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 0.7rem;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: var(--text-700);
+        width: 2rem;
+        height: 2rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: color 0.2s ease, background 0.2s ease;
+      }
+
+      .password-toggle:hover {
+        color: var(--green-800);
+        background: rgba(67, 111, 69, 0.08);
+      }
+
+      .password-toggle:focus-visible {
+        outline: 2px solid rgba(67, 111, 69, 0.2);
+        outline-offset: 2px;
+      }
+
+      .password-toggle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .action-row {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-top: 2.6rem;
+      }
+
+      .primary-btn,
+      .ghost-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        min-width: 90px;
+        min-height: 42px;
+        padding: 0.72rem 1rem;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      }
+
+      .primary-btn {
+        border: 1px solid rgba(60, 97, 59, 0.35);
+        background: var(--green-800);
+        color: white;
+      }
+
+      .ghost-btn {
+        border: 1px solid rgba(78, 73, 59, 0.22);
+        background: rgba(255, 255, 255, 0.76);
+        color: var(--text-900);
+      }
+
+      .primary-btn:hover,
+      .ghost-btn:hover {
+        opacity: 0.92;
+        transform: translateY(-1px);
+      }
+
+      .primary-btn svg,
+      .ghost-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .status-text {
+        min-height: 1.2rem;
+        color: var(--green-700);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .hidden-input {
+        display: none;
+      }
+
+      .profile-section[hidden] {
+        display: none !important;
+      }
+
+      .profile-card.profile-card--plain {
+        min-height: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+      }
+
+      .nav-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: nowrap;
+        white-space: nowrap;
+      }
+
+      .nav-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: rgba(45, 90, 45, 0.14);
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .nav-action.active .nav-count {
+        background: rgba(255, 255, 255, 0.16);
+        color: white;
+      }
+
+      .purchase-panel {
+        display: grid;
+        gap: 0.75rem;
+        width: 100%;
+      }
+
+      .purchase-filter-bar {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        width: 100%;
+        gap: 0;
+        padding: 0;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(122, 115, 96, 0.42);
+        box-shadow: 0 12px 30px rgba(53, 58, 39, 0.06);
+      }
+
+      .purchase-filter {
+        position: relative;
+        border: none;
+        background: none;
+        width: 100%;
+        min-height: 58px;
+        padding: 0.95rem 0.8rem 1.05rem;
+        color: var(--text-900);
+        font-size: 0.95rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .purchase-filter:hover {
+        color: var(--green-800);
+      }
+
+      .purchase-filter.active {
+        color: var(--green-800);
+        font-weight: 700;
+      }
+
+      .purchase-filter.active::after {
+        content: "";
+        position: absolute;
+        left: 1rem;
+        right: 1rem;
+        bottom: 0;
+        height: 3px;
+        border-radius: 999px;
+        background: rgba(67, 111, 69, 0.8);
+      }
+
+      .purchase-table-shell {
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(122, 115, 96, 0.42);
+        box-shadow: 0 12px 30px rgba(53, 58, 39, 0.06);
+        overflow: hidden;
+      }
+
+      .purchase-table-head,
+      .purchase-row {
+        display: grid;
+        grid-template-columns:
+          minmax(72px, 0.78fr)
+          minmax(132px, 1.08fr)
+          minmax(90px, 0.92fr)
+          minmax(84px, 0.88fr)
+          minmax(100px, 0.98fr)
+          minmax(72px, 0.72fr);
+        gap: 0.55rem;
+        align-items: center;
+      }
+
+      .purchase-table-head {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(122, 115, 96, 0.22);
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .purchase-list {
+        min-height: 240px;
+      }
+
+      .purchase-row {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid rgba(122, 115, 96, 0.14);
+        font-size: 0.93rem;
+      }
+
+      .purchase-row:last-child {
+        border-bottom: none;
+      }
+
+      .purchase-cell {
+        min-width: 0;
+      }
+
+      .purchase-cell::before {
+        display: none;
+        content: attr(data-label);
+      }
+
+      .purchase-product {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+
+      .purchase-product-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+
+      .purchase-product-stack-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 24px;
+        padding: 0 0.5rem;
+        border: 1px solid rgba(67, 111, 69, 0.24);
+        border-radius: 999px;
+        background: rgba(67, 111, 69, 0.08);
+        color: var(--green-800);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .purchase-product-stack-btn:hover {
+        background: rgba(67, 111, 69, 0.16);
+        transform: translateY(-1px);
+      }
+
+      .purchase-amount {
+        font-weight: 700;
+      }
+
+      .purchase-payment,
+      .purchase-date {
+        color: var(--text-700);
+      }
+
+      .purchase-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: fit-content;
+        min-width: 84px;
+        padding: 0.35rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .purchase-status.pending {
+        background: rgba(237, 196, 93, 0.2);
+        color: #8d6320;
+      }
+
+      .purchase-status.out-for-delivery {
+        background: rgba(86, 129, 226, 0.15);
+        color: #2d58ad;
+      }
+
+      .purchase-status.ready-for-pick-up {
+        background: rgba(112, 195, 235, 0.16);
+        color: #1d6789;
+      }
+
+      .purchase-status.completed {
+        background: rgba(74, 145, 89, 0.16);
+        color: #2f6e39;
+      }
+
+      .purchase-status.cancelled {
+        background: rgba(198, 95, 95, 0.16);
+        color: #a33f3f;
+      }
+
+      .purchase-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .purchase-icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease;
+      }
+
+      .purchase-icon-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .purchase-icon-btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .purchase-icon-btn.view {
+        color: #d18c20;
+      }
+
+      .purchase-icon-btn.view:hover {
+        background: rgba(209, 140, 32, 0.12);
+      }
+
+      .purchase-icon-btn.delete {
+        color: #e04a4a;
+      }
+
+      .purchase-icon-btn.delete:hover {
+        background: rgba(224, 74, 74, 0.12);
+      }
+
+      .purchase-icon-btn.cancel {
+        color: #a65d18;
+      }
+
+      .purchase-icon-btn.cancel:hover {
+        background: rgba(166, 93, 24, 0.12);
+      }
+
+      .purchase-icon-btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .purchase-empty {
+        min-height: 240px;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        text-align: center;
+        color: var(--text-700);
+        font-size: 0.95rem;
+      }
+
+      .notice-panel {
+        display: grid;
+        gap: 0.95rem;
+      }
+
+      .notice-header {
+        padding: 1.1rem 1.25rem;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(122, 115, 96, 0.42);
+        box-shadow: 0 12px 30px rgba(53, 58, 39, 0.06);
+      }
+
+      .notice-header h2 {
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      .notice-header p {
+        margin-top: 0.35rem;
+        color: var(--text-700);
+        font-size: 0.9rem;
+      }
+
+      .notice-list {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .notice-card {
+        padding: 1rem 1.1rem;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(122, 115, 96, 0.28);
+        box-shadow: 0 10px 24px rgba(53, 58, 39, 0.05);
+      }
+
+      .notice-card--thread {
+        cursor: pointer;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .notice-card--thread:hover {
+        border-color: rgba(67, 111, 69, 0.28);
+        transform: translateY(-1px);
+      }
+
+      .notice-card--thread:focus-visible {
+        outline: 2px solid rgba(67, 111, 69, 0.26);
+        outline-offset: 2px;
+      }
+
+      .notice-card.unread {
+        border-color: rgba(67, 111, 69, 0.28);
+      }
+
+      .notice-title {
+        font-size: 0.98rem;
+        font-weight: 700;
+      }
+
+      .notice-copy {
+        margin-top: 0.35rem;
+        color: var(--text-700);
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      .notice-meta {
+        margin-top: 0.55rem;
+        color: var(--green-700);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .notice-topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .notice-tag {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 1.55rem;
+        padding: 0.16rem 0.62rem;
+        border-radius: 999px;
+        background: rgba(67, 111, 69, 0.1);
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .notice-empty {
+        padding: 1rem 1.1rem;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(122, 115, 96, 0.22);
+        color: var(--text-700);
+        font-size: 0.92rem;
+        line-height: 1.55;
+      }
+
+      .order-modal[hidden] {
+        display: none !important;
+      }
+
+      .order-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(27, 31, 24, 0.42);
+      }
+
+      .order-modal-card {
+        width: min(540px, 100%);
+        background: white;
+        border-radius: 18px;
+        border: 1px solid rgba(122, 115, 96, 0.22);
+        box-shadow: 0 26px 44px rgba(20, 24, 16, 0.18);
+        padding: 1.3rem 1.35rem 1.15rem;
+      }
+
+      .order-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .order-modal-head h2 {
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .order-modal-close {
+        border: none;
+        background: none;
+        color: var(--text-700);
+        font-size: 1.6rem;
+        cursor: pointer;
+        line-height: 1;
+      }
+
+      .order-modal-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+
+      .order-detail {
+        padding: 0.9rem 1rem;
+        background: rgba(244, 241, 216, 0.5);
+        border-radius: 12px;
+      }
+
+      .order-detail-label {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .order-detail-value {
+        font-size: 0.98rem;
+        font-weight: 700;
+      }
+
+      .order-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1rem;
+      }
+
+      .order-modal-card.order-modal-card--items {
+        width: min(420px, 100%);
+      }
+
+      .order-modal-card.order-modal-card--thread {
+        width: min(620px, 100%);
+      }
+
+      .order-item-list {
+        display: grid;
+        gap: 0.7rem;
+        margin-top: 1rem;
+      }
+
+      .order-item-entry {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        background: rgba(244, 241, 216, 0.5);
+        border-radius: 12px;
+      }
+
+      .order-item-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .order-item-qty {
+        color: var(--text-700);
+        font-size: 0.86rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .thread-modal-subtitle {
+        margin-top: 0.28rem;
+        color: var(--text-700);
+        font-size: 0.86rem;
+      }
+
+      .thread-message-list {
+        margin-top: 1rem;
+        display: grid;
+        gap: 0.75rem;
+        max-height: 340px;
+        overflow: auto;
+        padding-right: 0.1rem;
+      }
+
+      .thread-message {
+        max-width: min(460px, 100%);
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .thread-message--admin {
+        background: rgba(244, 241, 216, 0.6);
+        border: 1px solid rgba(122, 115, 96, 0.16);
+      }
+
+      .thread-message--customer {
+        margin-left: auto;
+        background: rgba(47, 106, 56, 0.94);
+        color: white;
+      }
+
+      .thread-message-role {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0.75;
+      }
+
+      .thread-message-copy {
+        font-size: 0.93rem;
+        line-height: 1.58;
+        white-space: pre-wrap;
+      }
+
+      .thread-message-time {
+        font-size: 0.76rem;
+        opacity: 0.72;
+      }
+
+      .thread-reply-form {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1rem;
+      }
+
+      .thread-reply-form textarea {
+        width: 100%;
+        min-height: 120px;
+        resize: vertical;
+        border-radius: 14px;
+        border: 1px solid rgba(122, 115, 96, 0.24);
+        background: rgba(255, 255, 255, 0.96);
+        padding: 0.9rem 0.95rem;
+        font: inherit;
+        color: var(--text-900);
+      }
+
+      .thread-reply-form textarea:focus {
+        outline: 2px solid rgba(67, 111, 69, 0.18);
+        border-color: rgba(67, 111, 69, 0.28);
+      }
+
+      .thread-reply-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+
+      .thread-reply-status {
+        min-height: 1.2rem;
+        color: var(--green-800);
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+
+      .thread-reply-status.is-error {
+        color: #bb4d21;
+      }
+
+      @media (max-width: 980px) {
+        .profile-layout {
+          grid-template-columns: 1fr;
+          gap: 1.35rem;
+        }
+
+        .profile-nav {
+          position: static;
+          padding-top: 0;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .nav-action {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .site-header {
+          gap: 1rem;
+          padding: 1.2rem 2rem;
+        }
+
+        .profile-page {
+          width: min(100% - 1rem, 1220px);
+          margin-top: 1.6rem;
+        }
+
+        .profile-card {
+          padding: 1.35rem 1rem 1.5rem;
+        }
+
+        .profile-top {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .purchase-filter-bar {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .purchase-table-head,
+        .purchase-row {
+          grid-template-columns: 1fr;
+          gap: 0.65rem;
+        }
+
+        .purchase-table-head {
+          display: none;
+        }
+
+        .purchase-row {
+          padding: 1rem;
+        }
+
+        .purchase-cell {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .purchase-cell::before {
+          display: inline;
+          color: var(--text-700);
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+
+        .purchase-actions {
+          justify-content: flex-end;
+        }
+
+        .order-modal-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .form-row {
+          grid-template-columns: 1fr;
+          gap: 0.4rem;
+        }
+
+        .profile-nav {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .site-header {
+          flex-wrap: wrap;
+          padding: 1.2rem 1.5rem;
+        }
+
+        .purchase-filter-bar {
+          grid-template-columns: 1fr;
+        }
+
+        .page-title {
+          order: 3;
+          flex-basis: 100%;
+          text-align: left;
+          font-size: 1rem;
+        }
+
+        .avatar-link {
+          margin-left: auto;
+        }
+
+        .brand {
+          font-size: 2.3rem;
+        }
+
+        .brand img {
+          width: 30px;
+          height: 30px;
+        }
+
+        .profile-nav {
+          grid-template-columns: 1fr;
+        }
+
+        .action-row {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="home.html">
+        <img src="images/logo.svg" alt="PlantTrade Logo" />
+        PlantTrade
+      </a>
+      <div class="header-divider" aria-hidden="true"></div>
+      <div class="page-title" id="pageTitle">My Account</div>
+      <a class="avatar-link" href="profile.html" aria-label="My profile">
+        <img
+          data-profile-avatar
+          src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+          alt="Profile avatar"
+        />
+      </a>
+    </header>
+
+    <main class="profile-page">
+      <div class="profile-layout">
+        <aside class="profile-nav" aria-label="Profile sections">
+          <button class="nav-action active" type="button" id="accountTab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            MY ACCOUNT
+          </button>
+
+          <button class="nav-action" type="button" id="purchaseTab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2zm4 4h6m-8 5h10m-10 5h7"
+              />
+            </svg>
+            MY PURCHASE
+          </button>
+
+          <button class="nav-action" type="button" id="notificationTab">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"
+              />
+            </svg>
+            <span class="nav-label">
+              MY NOTIFICATIONS
+              <span class="nav-count" id="notificationCount">0</span>
+            </span>
+          </button>
+
+          <a class="nav-action" href="login.html" id="logoutLink">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"
+              />
+            </svg>
+            LOG OUT
+          </a>
+        </aside>
+
+        <section class="profile-card" id="profileCard">
+          <section class="profile-section" id="accountPanel">
+            <div class="profile-top">
+              <div class="profile-photo">
+                <img
+                  id="profilePhoto"
+                  data-profile-avatar
+                  src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+                  alt="Profile photo"
+                />
+              </div>
+
+              <div class="photo-actions">
+                <button class="photo-btn" id="changePhotoBtn" type="button">Change Image</button>
+                <div class="helper-text">JPG and PNG files work best for this profile photo.</div>
+              </div>
+            </div>
+
+            <input class="hidden-input" id="profileImageInput" type="file" accept="image/*" />
+
+            <form class="profile-form" id="profileForm">
+              <div class="form-row">
+                <label class="field-label" for="usernameInput">Username</label>
+                <input class="field-input" id="usernameInput" name="username" type="text" readonly />
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="nameInput">Name</label>
+                <input class="field-input" id="nameInput" name="name" type="text" readonly />
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="emailInput">E-mail</label>
+                <input class="field-input" id="emailInput" name="email" type="email" readonly />
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="addressInput">Address</label>
+                <input class="field-input" id="addressInput" name="address" type="text" readonly />
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="phoneInput">Phone Number</label>
+                <input class="field-input" id="phoneInput" name="phone" type="tel" readonly />
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="passwordInput">Password</label>
+                <div class="password-field-group">
+                  <input
+                    class="field-input password-field-input"
+                    id="passwordInput"
+                    name="password"
+                    type="password"
+                    readonly
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password-toggle
+                    data-target="passwordInput"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M2 12C3.73 7.61 7.52 5 12 5C16.48 5 20.27 7.61 22 12C20.27 16.39 16.48 19 12 19C7.52 19 3.73 16.39 2 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="field-label" for="confirmPasswordInput">Confirm Password</label>
+                <div class="password-field-group">
+                  <input
+                    class="field-input password-field-input"
+                    id="confirmPasswordInput"
+                    name="confirmPassword"
+                    type="password"
+                    readonly
+                  />
+                  <button
+                    class="password-toggle"
+                    type="button"
+                    data-password-toggle
+                    data-target="confirmPasswordInput"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path
+                        d="M2 12C3.73 7.61 7.52 5 12 5C16.48 5 20.27 7.61 22 12C20.27 16.39 16.48 19 12 19C7.52 19 3.73 16.39 2 12Z"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="primary-btn" id="editBtn" type="submit">
+                  <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5M18.5 2.5a2.1 2.1 0 113 3L12 15l-4 1 1-4 9.5-9.5z"
+                    />
+                  </svg>
+                  <span id="editBtnText">EDIT</span>
+                </button>
+
+                <button class="ghost-btn" id="cancelBtn" type="button" hidden>Cancel</button>
+                <div class="status-text" id="statusText"></div>
+              </div>
+            </form>
+          </section>
+
+          <section class="profile-section" id="purchasePanel" hidden>
+            <div class="purchase-panel">
+              <div class="purchase-filter-bar" aria-label="Purchase status filters">
+                <button class="purchase-filter active" data-purchase-filter="all" type="button">All</button>
+                <button class="purchase-filter" data-purchase-filter="pending" type="button">Pending</button>
+                <button class="purchase-filter" data-purchase-filter="ready-for-pick-up" type="button">
+                  Ready for Pick-up
+                </button>
+                <button class="purchase-filter" data-purchase-filter="out-for-delivery" type="button">
+                  Out for Delivery
+                </button>
+                <button class="purchase-filter" data-purchase-filter="completed" type="button">Completed</button>
+                <button class="purchase-filter" data-purchase-filter="cancelled" type="button">Cancelled</button>
+              </div>
+
+              <div class="purchase-table-shell">
+                <div class="purchase-table-head">
+                  <div>Date</div>
+                  <div>Product</div>
+                  <div>Amount</div>
+                  <div>Payment</div>
+                  <div>Status</div>
+                  <div>Action</div>
+                </div>
+                <div class="purchase-list" id="purchaseList"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="profile-section" id="notificationPanel" hidden>
+            <div class="notice-panel">
+              <div class="notice-header">
+                <h2>Recent Notifications</h2>
+                <p>Keep track of order updates, purchase reminders, and account activity.</p>
+              </div>
+              <div class="notice-list" id="notificationList"></div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <div class="order-modal" id="itemsModal" hidden>
+      <div
+        class="order-modal-card order-modal-card--items"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="itemsModalTitle"
+      >
+        <div class="order-modal-head">
+          <h2 id="itemsModalTitle">Products in this Order</h2>
+          <button class="order-modal-close" id="itemsModalClose" type="button" aria-label="Close">
+            &times;
+          </button>
+        </div>
+
+        <div class="order-item-list" id="itemsModalList"></div>
+
+        <div class="order-modal-actions">
+          <button class="primary-btn" id="itemsModalDone" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-modal" id="threadModal" hidden>
+      <div
+        class="order-modal-card order-modal-card--thread"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="threadModalTitle"
+      >
+        <div class="order-modal-head">
+          <div>
+            <h2 id="threadModalTitle">Customer Inquiry</h2>
+            <p class="thread-modal-subtitle" id="threadModalSubtitle"></p>
+          </div>
+          <button class="order-modal-close" id="threadModalClose" type="button" aria-label="Close">
+            &times;
+          </button>
+        </div>
+
+        <div class="thread-message-list" id="threadModalList"></div>
+
+        <form class="thread-reply-form" id="threadReplyForm">
+          <textarea
+            id="threadReplyInput"
+            placeholder="Write your reply here..."
+            maxlength="600"
+            required
+          ></textarea>
+
+          <div class="thread-reply-actions">
+            <div class="thread-reply-status" id="threadReplyStatus" aria-live="polite"></div>
+            <button class="primary-btn" id="threadReplySubmit" type="submit">Send Reply</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-invoice-modal.js"></script>
+    <script src="shared-feedback-popup.js"></script>
+    <script>
+      const PROFILE_ENDPOINT = "api/profile.php";
+      const PROFILE_AVATAR_KEY = "plantTradeProfileAvatar";
+      const ORDERS_ENDPOINT = "api/orders.php";
+      const SELLER_INFO = {
+        name: "Marga's Garden",
+        addressLines: ["Sitio Mabatano, Purok 7", "Guinobatan, 4503", "Albay"],
+      };
+      const DEFAULT_PROFILE = {
+        username: "",
+        name: "",
+        email: "",
+        address: "",
+        phone: "",
+        password: "",
+      };
+      const ORDER_NOTIFICATION_SEEN_KEY = "plantTradeCustomerSeenOrderNotifications";
+      const DEFAULT_PURCHASES = [];
+      const DEFAULT_NOTIFICATIONS = [];
+
+      const profileForm = document.getElementById("profileForm");
+      const editBtnText = document.getElementById("editBtnText");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const statusText = document.getElementById("statusText");
+      const changePhotoBtn = document.getElementById("changePhotoBtn");
+      const profileImageInput = document.getElementById("profileImageInput");
+      const profileCard = document.getElementById("profileCard");
+      const pageTitle = document.getElementById("pageTitle");
+      const purchaseList = document.getElementById("purchaseList");
+      const notificationList = document.getElementById("notificationList");
+      const notificationCount = document.getElementById("notificationCount");
+      const purchaseFilters = Array.from(
+        document.querySelectorAll("[data-purchase-filter]")
+      );
+      const accountTab = document.getElementById("accountTab");
+      const purchaseTab = document.getElementById("purchaseTab");
+      const notificationTab = document.getElementById("notificationTab");
+      const logoutLink = document.getElementById("logoutLink");
+      const itemsModal = document.getElementById("itemsModal");
+      const itemsModalClose = document.getElementById("itemsModalClose");
+      const itemsModalDone = document.getElementById("itemsModalDone");
+      const itemsModalTitle = document.getElementById("itemsModalTitle");
+      const itemsModalList = document.getElementById("itemsModalList");
+      const threadModal = document.getElementById("threadModal");
+      const threadModalClose = document.getElementById("threadModalClose");
+      const threadModalTitle = document.getElementById("threadModalTitle");
+      const threadModalSubtitle = document.getElementById("threadModalSubtitle");
+      const threadModalList = document.getElementById("threadModalList");
+      const threadReplyForm = document.getElementById("threadReplyForm");
+      const threadReplyInput = document.getElementById("threadReplyInput");
+      const threadReplyStatus = document.getElementById("threadReplyStatus");
+      const threadReplySubmit = document.getElementById("threadReplySubmit");
+      const sectionButtons = {
+        account: accountTab,
+        purchase: purchaseTab,
+        notifications: notificationTab,
+      };
+      const sectionPanels = {
+        account: document.getElementById("accountPanel"),
+        purchase: document.getElementById("purchasePanel"),
+        notifications: document.getElementById("notificationPanel"),
+      };
+      const sectionTitles = {
+        account: "My Account",
+        purchase: "My Purchase",
+        notifications: "My Notifications",
+      };
+
+      const fields = {
+        username: document.getElementById("usernameInput"),
+        name: document.getElementById("nameInput"),
+        email: document.getElementById("emailInput"),
+        address: document.getElementById("addressInput"),
+        phone: document.getElementById("phoneInput"),
+        password: document.getElementById("passwordInput"),
+        confirmPassword: document.getElementById("confirmPasswordInput"),
+      };
+
+      let isEditing = false;
+      let activeSection =
+        window.location.hash === "#purchase"
+          ? "purchase"
+          : window.location.hash === "#notifications"
+            ? "notifications"
+            : "account";
+      let activePurchaseFilter = "all";
+      let activeNotificationThreadId = "";
+      let profileData = { ...DEFAULT_PROFILE };
+      let purchaseOrders = [];
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function normalizeProfile(profile) {
+        return {
+          username: String(profile?.username || ""),
+          name: String(profile?.name || ""),
+          email: String(profile?.email || ""),
+          address: String(profile?.address || ""),
+          phone: String(profile?.phone || ""),
+          password: "",
+        };
+      }
+
+      async function loadProfileFromServer() {
+        const response = await fetch(PROFILE_ENDPOINT, {
+          headers: {
+            Accept: "application/json",
+          },
+        });
+        const result = await response.json();
+
+        if (response.status === 401 || result.authenticated === false) {
+          window.location.href = "login.html";
+          throw new Error("You need to log in first.");
+        }
+
+        if (!response.ok || !result.success || !result.profile) {
+          throw new Error(result.message || "Unable to load your profile.");
+        }
+
+        return normalizeProfile(result.profile);
+      }
+
+      async function saveProfileToServer(profile) {
+        const response = await fetch(PROFILE_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(profile),
+        });
+        const result = await response.json();
+
+        if (response.status === 401 || result.authenticated === false) {
+          window.location.href = "login.html";
+          throw new Error("You need to log in first.");
+        }
+
+        if (!response.ok || !result.success || !result.profile) {
+          throw new Error(result.message || "Unable to save your profile.");
+        }
+
+        return normalizeProfile(result.profile);
+      }
+
+      async function loadPurchasesFromServer() {
+        const response = await fetch(ORDERS_ENDPOINT, {
+          headers: {
+            Accept: "application/json",
+          },
+        });
+        const result = await response.json();
+
+        if (response.status === 401 || result.authenticated === false) {
+          window.location.href = "login.html";
+          throw new Error("You need to log in first.");
+        }
+
+        if (!response.ok || !result.success || !Array.isArray(result.orders)) {
+          throw new Error(result.message || "Unable to load your purchase history.");
+        }
+
+        return result.orders
+          .filter((order) => order && typeof order === "object")
+          .map((order, index) => {
+            return {
+              id: String(order.id || ""),
+              dbId: Number(order.dbId || 0),
+              invoiceNumber: String(
+                order.invoiceNumber || deriveInvoiceNumber(order.id, 1001 + index)
+              ),
+              date: String(order.date || ""),
+              deliveryDate: String(order.deliveryDate || order.date || ""),
+              product: String(order.product || ""),
+              items: Array.isArray(order.items) ? order.items : [],
+              amount: Number(order.amount || 0),
+              payment: String(order.payment || "COD"),
+              status: String(order.status || "Pending"),
+              statusKey: String(order.statusKey || ""),
+              paymentMethod: String(order.paymentMethod || ""),
+              paymentDateTime: String(order.paymentDateTime || ""),
+              dateOrderedAt: String(order.dateOrderedAt || ""),
+              deliveryDateTime: String(order.deliveryDateTime || ""),
+              canCancel: Boolean(order.canCancel),
+              cancelBlockReason: String(order.cancelBlockReason || ""),
+            };
+          })
+          .filter((order) => order.id && order.product);
+      }
+
+      function renderProfile() {
+        Object.entries(fields).forEach(([key, input]) => {
+          input.value =
+            key === "password" || key === "confirmPassword"
+              ? ""
+              : profileData[key];
+        });
+
+        if (window.PlantTradeProfileAvatar) {
+          window.PlantTradeProfileAvatar.apply();
+        }
+      }
+
+      function setEditing(editing) {
+        isEditing = editing;
+        Object.values(fields).forEach((input) => {
+          input.readOnly = !editing;
+        });
+        fields.password.value = "";
+        fields.confirmPassword.value = "";
+
+        editBtnText.textContent = editing ? "SAVE" : "EDIT";
+        cancelBtn.hidden = !editing;
+        statusText.textContent = editing
+          ? "Editing enabled. Update the fields you want to change."
+          : "";
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (character) => {
+          const replacements = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          };
+          return replacements[character] || character;
+        });
+      }
+
+      function formatPeso(value) {
+        return "\u20B1" + Number(value).toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      function normalizeCurrency(value) {
+        if (typeof value === "number") {
+          return Number.isFinite(value) ? value : 0;
+        }
+
+        const numeric = Number(String(value ?? "").replace(/[^\d.]/g, ""));
+        return Number.isFinite(numeric) ? numeric : 0;
+      }
+
+      function splitVariationLabel(value) {
+        const [type = "", size = ""] = String(value || "")
+          .split(",")
+          .map((part) => part.trim());
+
+        return {
+          type: type || "-",
+          size: size || "-",
+        };
+      }
+
+      function toAddressLines(value) {
+        return String(value || "")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
+      }
+
+      function deriveInvoiceNumber(seed, fallback = 1001) {
+        const digits = String(seed || "").replace(/\D/g, "");
+        return digits
+          ? digits.slice(-4).padStart(4, "0")
+          : String(fallback).padStart(4, "0");
+      }
+
+      function normalizeOrderItems(order) {
+        if (Array.isArray(order.items) && order.items.length) {
+          return order.items
+            .map((item) => {
+              if (typeof item === "string") {
+                return {
+                  name: String(item),
+                  type: "-",
+                  size: "-",
+                  quantity: 1,
+                  unitPrice: 0,
+                  amount: 0,
+                };
+              }
+
+              if (!item || typeof item !== "object") {
+                return null;
+              }
+
+              const variation = splitVariationLabel(item.variation);
+              const quantity = Math.max(1, Number(item.quantity || item.qty || 1));
+              let unitPrice = normalizeCurrency(
+                item.unitPrice ?? item.price ?? 0
+              );
+              const explicitAmount = normalizeCurrency(item.amount);
+
+              if (!unitPrice && explicitAmount) {
+                unitPrice = explicitAmount / quantity;
+              }
+
+              return {
+                plant: String(item.plant || item.plantName || item.product || item.productName || "").trim(),
+                name: String(
+                  item.name || item.product || item.productName || ""
+                ).trim(),
+                type: String(item.type || variation.type || "-").trim() || "-",
+                size: String(item.size || variation.size || "-").trim() || "-",
+                quantity,
+                unitPrice,
+                amount: explicitAmount || unitPrice * quantity,
+              };
+            })
+            .filter((item) => item && item.name);
+        }
+
+        if (order.product) {
+          return [
+            {
+              plant: String(order.product),
+              name: String(order.product),
+              type: "-",
+              size: "-",
+              quantity: 1,
+              unitPrice: Number(order.amount || 0),
+              amount: Number(order.amount || 0),
+            },
+          ];
+        }
+
+        return [];
+      }
+
+      function buildPurchaseInvoice(order) {
+        const items = normalizeOrderItems(order).map((item) => ({ ...item }));
+        const total =
+          Number(order.amount || 0) ||
+          items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const hasPricing = items.some(
+          (item) => Number(item.unitPrice || 0) > 0 || Number(item.amount || 0) > 0
+        );
+
+        if (!hasPricing && items.length === 1 && total > 0) {
+          items[0].unitPrice = total / items[0].quantity;
+          items[0].amount = total;
+        }
+
+        return {
+          invoiceNumber: String(
+            order.invoiceNumber || deriveInvoiceNumber(order.id, 1001)
+          ),
+          orderId: order.id,
+          orderDate: order.date,
+          deliveryDate: order.deliveryDate || order.date,
+          issuedTo: {
+            name: profileData.name || profileData.username || profileData.email || "",
+            addressLines: toAddressLines(profileData.address),
+          },
+          issuedFrom: SELLER_INFO,
+          items,
+          total,
+        };
+      }
+
+      function statusToKey(status) {
+        return String(status).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      }
+
+      function canCancelPurchase(order) {
+        return Boolean(order && order.canCancel);
+      }
+
+      function canDeletePurchase(order) {
+        const statusKey = String(order?.statusKey || order?.status || "")
+          .trim()
+          .toLowerCase();
+        return statusKey === "delivered" || statusKey === "cancelled";
+      }
+
+      function getDeleteBlockReason(order) {
+        if (canDeletePurchase(order)) {
+          return "";
+        }
+
+        return "Only completed or cancelled orders can be deleted from your purchase history.";
+      }
+
+      function getFilteredPurchases() {
+        if (activePurchaseFilter === "all") {
+          return purchaseOrders;
+        }
+
+        return purchaseOrders.filter(
+          (order) => statusToKey(order.status) === activePurchaseFilter
+        );
+      }
+
+      function renderPurchases() {
+        purchaseFilters.forEach((button) => {
+          button.classList.toggle(
+            "active",
+            button.dataset.purchaseFilter === activePurchaseFilter
+          );
+        });
+
+        const filteredOrders = getFilteredPurchases();
+
+        if (!filteredOrders.length) {
+          purchaseList.innerHTML = `
+            <div class="purchase-empty">
+              No orders are available for this status yet.
+            </div>
+          `;
+          return;
+        }
+
+        purchaseList.innerHTML = filteredOrders
+          .map((order) => {
+            const statusClass = statusToKey(order.status);
+            const cancelEnabled = canCancelPurchase(order);
+            const cancelHint = cancelEnabled
+              ? "Cancel order"
+              : String(order.cancelBlockReason || "This order can no longer be cancelled.");
+            const deleteEnabled = canDeletePurchase(order);
+            const deleteHint = deleteEnabled
+              ? "Delete order"
+              : getDeleteBlockReason(order);
+            const items = normalizeOrderItems(order);
+            const primaryProduct = items[0] ? items[0].name : order.product;
+            const remainingCount = Math.max(items.length - 1, 0);
+            const remainingLabel =
+              remainingCount === 1
+                ? "Show 1 more product"
+                : `Show ${remainingCount} more products`;
+
+            return `
+              <article class="purchase-row" data-order-id="${escapeHtml(order.id)}">
+                <div class="purchase-cell purchase-date" data-label="Date">${escapeHtml(order.date)}</div>
+                <div class="purchase-cell purchase-product" data-label="Product">
+                  <span class="purchase-product-name">${escapeHtml(primaryProduct)}</span>
+                  ${
+                    remainingCount
+                      ? `
+                        <button
+                          class="purchase-product-stack-btn"
+                          data-purchase-action="show-items"
+                          data-order-id="${escapeHtml(order.id)}"
+                          type="button"
+                          aria-label="${escapeHtml(remainingLabel)}"
+                          title="${escapeHtml(remainingLabel)}"
+                        >
+                          +${remainingCount}
+                        </button>
+                      `
+                      : ""
+                  }
+                </div>
+                <div class="purchase-cell purchase-amount" data-label="Amount">${formatPeso(order.amount)}</div>
+                <div class="purchase-cell purchase-payment" data-label="Payment">${escapeHtml(order.payment)}</div>
+                <div class="purchase-cell" data-label="Status">
+                  <span class="purchase-status ${statusClass}">${escapeHtml(order.status)}</span>
+                </div>
+                <div class="purchase-cell purchase-actions" data-label="Action">
+                  <button
+                    class="purchase-icon-btn view"
+                    data-purchase-action="view"
+                    data-order-id="${escapeHtml(order.id)}"
+                    type="button"
+                    aria-label="View invoice"
+                    title="View invoice"
+                    >
+                      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M15 12H9m6 4H9m10 4H5a2 2 0 01-2-2V6a2 2 0 012-2h9.586A2 2 0 0116 4.586L19.414 8A2 2 0 0120 9.414V18a2 2 0 01-2 2z"
+                        />
+                      </svg>
+                  </button>
+                  <button
+                    class="purchase-icon-btn cancel"
+                    data-purchase-action="cancel"
+                    data-order-id="${escapeHtml(order.id)}"
+                    type="button"
+                    aria-label="${escapeHtml(cancelHint)}"
+                    title="${escapeHtml(cancelHint)}"
+                    ${cancelEnabled ? "" : "disabled"}
+                  >
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 18 18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                  <button
+                    class="purchase-icon-btn delete"
+                    data-purchase-action="delete"
+                    data-order-id="${escapeHtml(order.id)}"
+                    type="button"
+                    aria-label="${escapeHtml(deleteHint)}"
+                    title="${escapeHtml(deleteHint)}"
+                    ${deleteEnabled ? "" : "disabled"}
+                  >
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M6 7h12M9 7V5h6v2m-7 3v7m4-7v7m4-7v7M7 7l1 12h8l1-12"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function getMessagingCustomer() {
+        return {
+          name: profileData.name,
+          email: profileData.email,
+          phone: profileData.phone,
+          address: profileData.address,
+        };
+      }
+
+      function formatNotificationMeta(notification) {
+        if (
+          window.PlantTradeMessaging &&
+          typeof notification.createdAt === "string"
+        ) {
+          return window.PlantTradeMessaging.formatTimestamp(notification.createdAt);
+        }
+
+        return notification.meta || "";
+      }
+
+      function getSeenOrderNotificationMap() {
+        try {
+          const parsed = JSON.parse(
+            localStorage.getItem(ORDER_NOTIFICATION_SEEN_KEY) || "{}"
+          );
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function saveSeenOrderNotificationMap(map) {
+        localStorage.setItem(
+          ORDER_NOTIFICATION_SEEN_KEY,
+          JSON.stringify(map && typeof map === "object" ? map : {})
+        );
+      }
+
+      function markOrderNotificationsSeen(notifications = []) {
+        if (!Array.isArray(notifications) || !notifications.length) {
+          return;
+        }
+
+        const seenMap = getSeenOrderNotificationMap();
+        let changed = false;
+
+        notifications.forEach((notification) => {
+          const notificationId = String(notification?.id || "").trim();
+          if (!notificationId) {
+            return;
+          }
+
+          const nextSeenAt = String(
+            notification.createdAt || new Date().toISOString()
+          );
+          if (seenMap[notificationId] === nextSeenAt) {
+            return;
+          }
+
+          seenMap[notificationId] = nextSeenAt;
+          changed = true;
+        });
+
+        if (changed) {
+          saveSeenOrderNotificationMap(seenMap);
+        }
+      }
+
+      function isOrderNotificationUnread(notification, seenMap) {
+        const notificationId = String(notification?.id || "").trim();
+        const createdAt = String(notification?.createdAt || "").trim();
+
+        if (!notificationId || !createdAt) {
+          return false;
+        }
+
+        return seenMap[notificationId] !== createdAt;
+      }
+
+      function normalizeDateValue(value) {
+        const parsed = new Date(String(value || ""));
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+      }
+
+      function buildCustomerOrderNotifications() {
+        const seenMap = getSeenOrderNotificationMap();
+        const now = new Date();
+        const oneDayMs = 24 * 60 * 60 * 1000;
+
+        return purchaseOrders
+          .flatMap((order) => {
+            const orderId = String(order.id || "").trim();
+            const statusKey = String(order.statusKey || order.status || "")
+              .trim()
+              .toLowerCase();
+            const createdAt =
+              String(order.dateOrderedAt || order.paymentDateTime || order.date || "").trim() ||
+              new Date().toISOString();
+            const orderLabel = order.invoiceNumber
+              ? `Invoice ${order.invoiceNumber}`
+              : orderId;
+            const notifications = [];
+
+            if (statusKey === "ready for pick-up") {
+              notifications.push({
+                id: `order-status-${order.dbId || orderId}-ready-for-pick-up`,
+                categoryLabel: "Order Update",
+                title: "Order ready for pick-up",
+                copy: `${orderLabel} is now ready for pick-up.`,
+                createdAt,
+              });
+            } else if (statusKey === "out for delivery") {
+              notifications.push({
+                id: `order-status-${order.dbId || orderId}-out-for-delivery`,
+                categoryLabel: "Order Update",
+                title: "Order out for delivery",
+                copy: `${orderLabel} is now out for delivery.`,
+                createdAt,
+              });
+            } else if (statusKey === "delivered" || statusKey === "completed") {
+              notifications.push({
+                id: `order-status-${order.dbId || orderId}-completed`,
+                categoryLabel: "Order Update",
+                title: "Order completed",
+                copy: `${orderLabel} has been marked as completed.`,
+                createdAt,
+              });
+            }
+
+            if (String(order.paymentMethod || "").toUpperCase() === "COP") {
+              const pickupDate = normalizeDateValue(order.paymentDateTime);
+              if (pickupDate) {
+                const timeUntilPickup = pickupDate.getTime() - now.getTime();
+                if (timeUntilPickup > 0 && timeUntilPickup <= oneDayMs) {
+                  notifications.push({
+                    id: `order-pickup-reminder-${order.dbId || orderId}-${pickupDate.toISOString()}`,
+                    categoryLabel: "Pick-up Reminder",
+                    title: "Upcoming plant pick-up",
+                    copy: `${orderLabel} is scheduled for pick-up on ${pickupDate.toLocaleString("en-PH", {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}.`,
+                    createdAt: pickupDate.toISOString(),
+                  });
+                }
+              }
+            }
+
+            return notifications.map((notification) => ({
+              ...notification,
+              unread: isOrderNotificationUnread(notification, seenMap),
+              meta: formatNotificationMeta(notification),
+            }));
+          })
+          .sort((left, right) => {
+            return (
+              new Date(right.createdAt || 0).getTime() -
+              new Date(left.createdAt || 0).getTime()
+            );
+          });
+      }
+
+      function getNotificationFeed() {
+        const staticNotifications = DEFAULT_NOTIFICATIONS.map((notification) => {
+          return {
+            ...notification,
+            meta: formatNotificationMeta(notification),
+          };
+        });
+        const orderNotifications = buildCustomerOrderNotifications();
+        const liveNotifications = window.PlantTradeMessaging
+          ? window.PlantTradeMessaging.getCustomerNotifications(getMessagingCustomer())
+          : [];
+
+        return [...orderNotifications, ...liveNotifications, ...staticNotifications].sort((left, right) => {
+          return (
+            new Date(right.createdAt || 0).getTime() -
+            new Date(left.createdAt || 0).getTime()
+          );
+        });
+      }
+
+      function renderNotificationCount() {
+        const feed = getNotificationFeed();
+        notificationCount.textContent = String(
+          feed.filter((item) => item.unread).length
+        );
+      }
+
+      function setThreadReplyStatus(message, isError = false) {
+        threadReplyStatus.textContent = message;
+        threadReplyStatus.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function renderNotificationThread(threadId) {
+        if (!window.PlantTradeMessaging || !threadId) {
+          return;
+        }
+
+        const thread = window.PlantTradeMessaging.getCustomerThread(
+          threadId,
+          getMessagingCustomer()
+        );
+
+        if (!thread) {
+          closeNotificationThread();
+          renderNotifications();
+          return;
+        }
+
+        activeNotificationThreadId = thread.id;
+        threadModalTitle.textContent = thread.subject || "Customer Inquiry";
+        threadModalSubtitle.textContent = `Updated ${window.PlantTradeMessaging.formatTimestamp(
+          thread.updatedAt || thread.createdAt
+        )}`;
+        threadModalList.innerHTML = thread.messages
+          .map((message) => {
+            const senderLabel = message.sender === "admin" ? "Admin" : "You";
+            const senderClass =
+              message.sender === "admin"
+                ? "thread-message--admin"
+                : "thread-message--customer";
+
+            return `
+              <article class="thread-message ${senderClass}">
+                <div class="thread-message-role">${escapeHtml(senderLabel)}</div>
+                <div class="thread-message-copy">${escapeHtml(message.body)}</div>
+                <div class="thread-message-time">${escapeHtml(
+                  window.PlantTradeMessaging.formatTimestamp(message.createdAt)
+                )}</div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function openNotificationThread(threadId) {
+        if (!window.PlantTradeMessaging || !threadId) {
+          return;
+        }
+
+        activeNotificationThreadId = threadId;
+        window.PlantTradeMessaging.markCustomerThreadRead(
+          threadId,
+          getMessagingCustomer()
+        );
+        threadModal.hidden = false;
+        setThreadReplyStatus("");
+        renderNotifications();
+        renderNotificationThread(threadId);
+        threadReplyInput.focus();
+      }
+
+      function closeNotificationThread() {
+        activeNotificationThreadId = "";
+        threadModal.hidden = true;
+        threadModalTitle.textContent = "Customer Inquiry";
+        threadModalSubtitle.textContent = "";
+        threadModalList.innerHTML = "";
+        threadReplyForm.reset();
+        setThreadReplyStatus("");
+      }
+
+      function renderNotifications() {
+        const notifications = getNotificationFeed();
+
+        if (!notifications.length) {
+          notificationList.innerHTML = `
+            <div class="notice-empty">
+              Your admin replies and account updates will appear here.
+            </div>
+          `;
+          renderNotificationCount();
+          return;
+        }
+
+        notificationList.innerHTML = notifications.map((notification) => {
+          const hasThread = Boolean(notification.threadId);
+          return `
+            <article
+              class="notice-card ${notification.unread ? "unread" : ""} ${
+                hasThread ? "notice-card--thread" : ""
+              }"
+              ${hasThread ? `data-thread-id="${escapeHtml(notification.threadId)}"` : ""}
+              ${hasThread ? 'role="button" tabindex="0"' : ""}
+            >
+              <div class="notice-topline">
+                <div class="notice-title">${escapeHtml(notification.title)}</div>
+                ${
+                  notification.categoryLabel
+                    ? `<span class="notice-tag">${escapeHtml(notification.categoryLabel)}</span>`
+                    : ""
+                }
+              </div>
+              <div class="notice-copy">${escapeHtml(notification.copy)}</div>
+              <div class="notice-meta">${escapeHtml(notification.meta || "")}</div>
+            </article>
+          `;
+        }).join("");
+
+        renderNotificationCount();
+      }
+
+      function setActiveSection(section) {
+        activeSection = section;
+
+        Object.entries(sectionButtons).forEach(([key, button]) => {
+          button.classList.toggle("active", key === section);
+        });
+
+        Object.entries(sectionPanels).forEach(([key, panel]) => {
+          panel.hidden = key !== section;
+        });
+
+        pageTitle.textContent = sectionTitles[section] || "My Profile";
+        profileCard.classList.toggle("profile-card--plain", section !== "account");
+
+        if (section !== "account") {
+          renderProfile();
+          setEditing(false);
+        }
+
+        if (section === "purchase") {
+          renderPurchases();
+        }
+
+        if (section === "notifications") {
+          markOrderNotificationsSeen(buildCustomerOrderNotifications());
+          renderNotifications();
+        }
+      }
+
+      function openOrderModal(order) {
+        window.PlantTradeInvoiceModal.open(buildPurchaseInvoice(order));
+      }
+
+      async function cancelPurchase(order) {
+        if (!order || !Number(order.dbId || 0)) {
+          return;
+        }
+
+        if (!canCancelPurchase(order)) {
+          const message =
+            order.cancelBlockReason ||
+            "This order can no longer be cancelled.";
+          if (window.PlantTradePopup) {
+            await window.PlantTradePopup.notice(message, {
+              title: "Cancellation Blocked",
+              tone: "warning",
+              confirmText: "Close",
+            });
+            return;
+          }
+          throw new Error(message);
+        }
+
+        if (window.PlantTradePopup) {
+          const shouldCancel = await window.PlantTradePopup.confirm(
+            `Cancel order ${order.id}?`,
+            {
+              title: "Cancel Order",
+              tone: "warning",
+              confirmText: "Cancel Order",
+              cancelText: "Keep Order",
+            }
+          );
+          if (!shouldCancel) {
+            return;
+          }
+        } else if (!window.confirm(`Cancel order ${order.id}?`)) {
+          return;
+        }
+
+        const response = await fetch(ORDERS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            action: "cancel",
+            dbId: Number(order.dbId || 0),
+          }),
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to cancel this order.");
+        }
+
+        purchaseOrders = await loadPurchasesFromServer();
+        renderPurchases();
+        if (window.PlantTradePopup) {
+          await window.PlantTradePopup.notice("Order cancelled successfully.", {
+            title: "Order Cancelled",
+            tone: "success",
+            autoCloseMs: 1800,
+            confirmText: "Close",
+          });
+        }
+      }
+
+      async function deletePurchase(order) {
+        if (!order || !Number(order.dbId || 0)) {
+          return;
+        }
+
+        if (!canDeletePurchase(order)) {
+          const message = getDeleteBlockReason(order);
+          if (window.PlantTradePopup) {
+            await window.PlantTradePopup.notice(message, {
+              title: "Deletion Blocked",
+              tone: "warning",
+              confirmText: "Close",
+            });
+            return;
+          }
+          throw new Error(message);
+        }
+
+        if (window.PlantTradePopup) {
+          const shouldDelete = await window.PlantTradePopup.confirm(
+            `Delete order ${order.id}?`,
+            {
+              title: "Delete Order",
+              tone: "warning",
+              confirmText: "Delete",
+              cancelText: "Keep Order",
+            }
+          );
+          if (!shouldDelete) {
+            return;
+          }
+        } else if (!window.confirm(`Delete order ${order.id}?`)) {
+          return;
+        }
+
+        const response = await fetch(ORDERS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            action: "delete",
+            dbId: Number(order.dbId || 0),
+          }),
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Unable to delete this order.");
+        }
+
+        purchaseOrders = purchaseOrders.filter(
+          (item) => Number(item.dbId || 0) !== Number(order.dbId || 0)
+        );
+        renderPurchases();
+        if (window.PlantTradePopup) {
+          await window.PlantTradePopup.notice("Order deleted from your history.", {
+            title: "Order Deleted",
+            tone: "success",
+            autoCloseMs: 1800,
+            confirmText: "Close",
+          });
+        }
+      }
+
+      function openItemsModal(order) {
+        const items = normalizeOrderItems(order);
+        itemsModalTitle.textContent = `Products in ${order.id}`;
+        itemsModalList.innerHTML = items
+          .map((item) => {
+            return `
+              <div class="order-item-entry">
+                <div class="order-item-name">${escapeHtml(item.name)}</div>
+                <div class="order-item-qty">Qty ${escapeHtml(item.quantity)}</div>
+              </div>
+            `;
+          })
+          .join("");
+        itemsModal.hidden = false;
+      }
+
+      function closeItemsModal() {
+        itemsModal.hidden = true;
+      }
+
+      function readForm() {
+        return {
+          username: fields.username.value.trim(),
+          name: fields.name.value.trim(),
+          email: fields.email.value.trim(),
+          address: fields.address.value.trim(),
+          phone: fields.phone.value.trim(),
+          password: fields.password.value,
+          confirmPassword: fields.confirmPassword.value,
+        };
+      }
+
+      function buildProfilePayload(data) {
+        return {
+          username: data.username,
+          name: data.name,
+          email: data.email,
+          address: data.address,
+          phone: data.phone,
+          password: data.password,
+        };
+      }
+
+      function bindPasswordToggles() {
+        document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const target = document.getElementById(button.dataset.target || "");
+            if (!target) return;
+
+            const shouldShow = target.type === "password";
+            target.type = shouldShow ? "text" : "password";
+            button.setAttribute("aria-pressed", String(shouldShow));
+            button.setAttribute(
+              "aria-label",
+              shouldShow ? "Hide password" : "Show password",
+            );
+          });
+        });
+      }
+
+      bindPasswordToggles();
+
+      function validateProfile(data) {
+        if (!data.username || !data.name || !data.email) {
+          return "Please complete your username, name, and email before saving.";
+        }
+
+        if (!data.email.includes("@")) {
+          return "Please enter a valid email address.";
+        }
+
+        if (data.password && data.password.length < 8) {
+          return "Password must be at least 8 characters long.";
+        }
+
+        if (data.password !== data.confirmPassword) {
+          return "Password and confirm password must match.";
+        }
+
+        return "";
+      }
+
+      profileForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        if (!isEditing) {
+          setEditing(true);
+          fields.username.focus();
+          return;
+        }
+
+        const nextProfile = readForm();
+        const validationError = validateProfile(nextProfile);
+
+        if (validationError) {
+          statusText.textContent = "";
+          if (window.PlantTradePopup) {
+            window.PlantTradePopup.notice(validationError, {
+              title: "Profile Incomplete",
+              tone: "error",
+              confirmText: "Close",
+            });
+          }
+          return;
+        }
+
+        try {
+          profileData = await saveProfileToServer(buildProfilePayload(nextProfile));
+          renderProfile();
+          setEditing(false);
+          statusText.textContent = "";
+          if (window.PlantTradePopup) {
+            window.PlantTradePopup.notice("Profile details updated successfully.", {
+              title: "Profile Saved",
+              tone: "success",
+              autoCloseMs: 1800,
+              confirmText: "Close",
+            });
+          }
+          renderNotificationCount();
+        } catch (error) {
+          statusText.textContent =
+            error instanceof Error
+              ? error.message
+              : "Unable to save your profile right now.";
+        }
+      });
+
+      cancelBtn.addEventListener("click", () => {
+        renderProfile();
+        setEditing(false);
+        statusText.textContent = "";
+        if (window.PlantTradePopup) {
+          window.PlantTradePopup.notice("Changes were discarded.", {
+            title: "Edit Cancelled",
+            tone: "info",
+            autoCloseMs: 1600,
+            confirmText: "Close",
+          });
+        }
+      });
+
+      changePhotoBtn.addEventListener("click", () => {
+        profileImageInput.click();
+      });
+
+      profileImageInput.addEventListener("change", () => {
+        const file = profileImageInput.files && profileImageInput.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.addEventListener("load", () => {
+          const result = typeof reader.result === "string" ? reader.result : "";
+          if (!result) return;
+
+          localStorage.setItem(PROFILE_AVATAR_KEY, result);
+          if (window.PlantTradeProfileAvatar) {
+            window.PlantTradeProfileAvatar.apply();
+          }
+          statusText.textContent = "";
+          if (window.PlantTradePopup) {
+            window.PlantTradePopup.notice("Profile image updated.", {
+              title: "Image Updated",
+              tone: "success",
+              autoCloseMs: 1700,
+              confirmText: "Close",
+            });
+          }
+        });
+        reader.readAsDataURL(file);
+      });
+
+      purchaseFilters.forEach((button) => {
+        button.addEventListener("click", () => {
+          activePurchaseFilter = button.dataset.purchaseFilter || "all";
+          renderPurchases();
+        });
+      });
+
+      purchaseList.addEventListener("click", (event) => {
+        const actionButton = event.target.closest("[data-purchase-action]");
+        if (!actionButton) return;
+
+        const orderId = actionButton.dataset.orderId || "";
+        const order = purchaseOrders.find((item) => item.id === orderId);
+        if (!order) return;
+
+        if (actionButton.dataset.purchaseAction === "show-items") {
+          openItemsModal(order);
+          return;
+        }
+
+        if (actionButton.dataset.purchaseAction === "view") {
+          openOrderModal(order);
+          return;
+        }
+
+        if (actionButton.dataset.purchaseAction === "cancel") {
+          cancelPurchase(order).catch((error) => {
+            const message = error.message || "Unable to cancel this order.";
+            if (window.PlantTradePopup) {
+              window.PlantTradePopup.notice(message, {
+                title: "Cancellation Failed",
+                tone: "warning",
+                confirmText: "Close",
+              });
+              return;
+            }
+            window.alert(message);
+          });
+          return;
+        }
+
+        if (actionButton.dataset.purchaseAction === "delete") {
+          deletePurchase(order).catch((error) => {
+            const message = error.message || "Unable to delete this order.";
+            if (window.PlantTradePopup) {
+              window.PlantTradePopup.notice(message, {
+                title: "Deletion Failed",
+                tone: "warning",
+                confirmText: "Close",
+              });
+              return;
+            }
+            window.alert(message);
+          });
+          return;
+        }
+
+      });
+
+      notificationList.addEventListener("click", (event) => {
+        const threadCard = event.target.closest("[data-thread-id]");
+        if (!threadCard) return;
+
+        openNotificationThread(threadCard.dataset.threadId || "");
+      });
+
+      notificationList.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") {
+          return;
+        }
+
+        const threadCard = event.target.closest("[data-thread-id]");
+        if (!threadCard) return;
+
+        event.preventDefault();
+        openNotificationThread(threadCard.dataset.threadId || "");
+      });
+
+      itemsModalClose.addEventListener("click", closeItemsModal);
+      itemsModalDone.addEventListener("click", closeItemsModal);
+      itemsModal.addEventListener("click", (event) => {
+        if (event.target === itemsModal) {
+          closeItemsModal();
+        }
+      });
+
+      threadModalClose.addEventListener("click", closeNotificationThread);
+      threadModal.addEventListener("click", (event) => {
+        if (event.target === threadModal) {
+          closeNotificationThread();
+        }
+      });
+
+      threadReplyForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        if (!window.PlantTradeMessaging || !activeNotificationThreadId) {
+          return;
+        }
+
+        const body = threadReplyInput.value.trim();
+        if (!body) {
+          setThreadReplyStatus("Please enter a reply before sending.", true);
+          return;
+        }
+
+        threadReplySubmit.disabled = true;
+
+        try {
+          window.PlantTradeMessaging.replyAsCustomer(
+            activeNotificationThreadId,
+            body,
+            getMessagingCustomer()
+          );
+          threadReplyForm.reset();
+          setThreadReplyStatus("Reply sent.");
+          if (window.PlantTradePopup) {
+            window.PlantTradePopup.notice("Reply sent.", {
+              title: "Message Sent",
+              tone: "success",
+              autoCloseMs: 1600,
+              confirmText: "Close",
+            });
+          }
+          renderNotifications();
+          renderNotificationThread(activeNotificationThreadId);
+          threadReplyInput.focus();
+        } catch (error) {
+          setThreadReplyStatus(
+            error instanceof Error ? error.message : "Unable to send your reply.",
+            true
+          );
+        } finally {
+          threadReplySubmit.disabled = false;
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !itemsModal.hidden) {
+          closeItemsModal();
+          return;
+        }
+
+        if (event.key === "Escape" && !threadModal.hidden) {
+          closeNotificationThread();
+        }
+      });
+
+      accountTab.addEventListener("click", () => {
+        window.location.hash = "account";
+        setActiveSection("account");
+      });
+
+      purchaseTab.addEventListener("click", () => {
+        window.location.hash = "purchase";
+        setActiveSection("purchase");
+      });
+
+      notificationTab.addEventListener("click", async () => {
+        window.location.hash = "notifications";
+        try {
+          purchaseOrders = await loadPurchasesFromServer();
+        } catch (error) {
+          // Keep showing the last loaded notifications if refresh fails.
+        }
+        setActiveSection("notifications");
+      });
+
+      logoutLink.addEventListener("click", async (event) => {
+        event.preventDefault();
+        if (!window.PlantTradePopup) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const shouldLogout = await window.PlantTradePopup.confirm(
+          "Are you sure you want to log out of your account?",
+          {
+            title: "Log Out",
+            tone: "info",
+            confirmText: "Log Out",
+            cancelText: "Stay Here",
+          },
+        );
+
+        if (!shouldLogout) return;
+
+        try {
+          await fetch("api/logout.php", {
+            method: "POST",
+            headers: {
+              Accept: "application/json",
+            },
+          });
+        } catch (error) {
+          // Continue to the login page even if the request fails.
+        }
+
+        window.location.assign("login.html");
+      });
+
+      if (window.PlantTradeMessaging) {
+        window.PlantTradeMessaging.subscribe(() => {
+          renderNotificationCount();
+
+          if (activeSection === "notifications") {
+            renderNotifications();
+          }
+
+          if (!threadModal.hidden && activeNotificationThreadId) {
+            const activeThread = window.PlantTradeMessaging.getCustomerThread(
+              activeNotificationThreadId,
+              getMessagingCustomer()
+            );
+
+            if (!activeThread) {
+              closeNotificationThread();
+              return;
+            }
+
+            renderNotificationThread(activeNotificationThreadId);
+          }
+        });
+      }
+
+      async function initProfilePage() {
+        statusText.textContent = "Loading your account...";
+
+        try {
+          profileData = await loadProfileFromServer();
+          purchaseOrders = await loadPurchasesFromServer();
+          renderProfile();
+          renderNotifications();
+          renderPurchases();
+          setEditing(false);
+          setActiveSection(activeSection);
+        } catch (error) {
+          if (window.location.pathname.endsWith("login.html")) {
+            return;
+          }
+
+          statusText.textContent =
+            error instanceof Error
+              ? error.message
+              : "Unable to load your profile right now.";
+        }
+      }
+
+      initProfilePage();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Plant View</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-cart-popup.css" />
+    <link rel="stylesheet" href="shared-feedback-popup.css" />
+    <script src="shared-customer-auth.js"></script>
+    <script src="shared-store-chatbot.js" defer></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        background: #eff8da;
+      }
+      :root {
+        --green: #2d5a2d;
+        --green-deep: #214d29;
+        --cream: #fbfbe3;
+        --cream-soft: #f4f2d9;
+        --text: #3d3d34;
+        --muted: #726f61;
+        --accent: #c46b47;
+        --line: rgba(94, 98, 74, 0.2);
+        --shadow: 0 18px 36px rgba(47, 58, 33, 0.08);
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(
+            circle at top right,
+            rgba(203, 239, 184, 0.9),
+            transparent 30%
+          ),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        padding: 1.2rem 4rem;
+        background: rgba(45, 90, 45, 0.97);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: white;
+        text-decoration: none;
+        font-family: "Mirza", cursive;
+        font-size: 2.3rem;
+        font-weight: 600;
+      }
+      .logo img {
+        width: 30px;
+        height: 30px;
+      }
+      .nav-menu {
+        display: flex;
+        gap: 3rem;
+        list-style: none;
+      }
+      .nav-menu a {
+        color: white;
+        text-decoration: none;
+        font-size: 1.05rem;
+        font-weight: 500;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+      }
+      .cart-wrapper {
+        position: relative;
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: white;
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .icon-btn svg {
+        width: 28px;
+        height: 28px;
+      }
+      .icon-btn img {
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.7);
+      }
+      .cart-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .mobile-menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .mobile-menu-toggle svg {
+        width: 28px;
+        height: 28px;
+        color: white;
+      }
+      .page-shell {
+        width: min(1180px, calc(100% - 2rem));
+        margin: 1.2rem auto 3.6rem;
+      }
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.42rem;
+        margin-bottom: 1rem;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .breadcrumb a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.96fr);
+        gap: 2rem;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 126px;
+        gap: 1rem;
+        align-items: start;
+      }
+      .main-card,
+      .thumb-btn {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(207, 204, 186, 0.8);
+        box-shadow: var(--shadow);
+      }
+      .main-card {
+        padding: 0.8rem;
+        border-radius: 22px;
+        height: fit-content;
+      }
+      .main-photo-wrap {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        border-radius: 18px;
+        background: var(--cream-soft);
+      }
+      .main-photo-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .selection-pill {
+        position: absolute;
+        left: 1rem;
+        bottom: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        max-width: calc(100% - 2rem);
+        padding: 0.48rem 0.82rem;
+        border-radius: 999px;
+        background: rgba(33, 77, 41, 0.86);
+        color: white;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.2;
+        backdrop-filter: blur(6px);
+      }
+      .thumb-list {
+        display: grid;
+        gap: 0.8rem;
+      }
+      .thumb-btn {
+        padding: 0.42rem;
+        border-radius: 18px;
+        cursor: pointer;
+      }
+      .thumb-btn.active {
+        border-color: rgba(45, 90, 45, 0.5);
+      }
+      .thumb-btn img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        display: block;
+        object-fit: cover;
+        border-radius: 12px;
+        background: var(--cream-soft);
+      }
+      .title {
+        margin-bottom: 0.5rem;
+        font-family: "Playfair Display", serif;
+        font-size: clamp(2rem, 3.6vw, 3.1rem);
+        line-height: 1;
+        color: #4a4a3a;
+      }
+      .desc {
+        line-height: 1.6;
+        color: #4a4a3a;
+      }
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin: 1.15rem 0 1rem;
+        flex-wrap: wrap;
+      }
+      .price-label {
+        color: var(--muted);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-weight: 700;
+      }
+      .price-value {
+        color: var(--green);
+        font-size: 1.95rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .stock-note {
+        color: #857f6d;
+        font-size: 0.88rem;
+      }
+      .option-section {
+        margin-top: 1rem;
+      }
+      .option-head,
+      .purchase {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .option-title {
+        color: #365f42;
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+      .guide-links {
+        display: flex;
+        gap: 1rem;
+      }
+      .guide-links button {
+        border: none;
+        background: none;
+        color: #a1895f;
+        font-size: 0.84rem;
+        cursor: pointer;
+      }
+      .choice-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+        margin-top: 0.55rem;
+      }
+      .choice-btn {
+        min-width: 138px;
+        min-height: 48px;
+        padding: 0.72rem 1rem;
+        border: 1px solid rgba(124, 119, 101, 0.35);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.78);
+        color: var(--text);
+        cursor: pointer;
+      }
+      .choice-btn.active {
+        border-color: rgba(45, 90, 45, 0.62);
+        background: rgba(220, 231, 206, 0.88);
+        color: var(--green-deep);
+      }
+      .choice-btn strong,
+      .choice-btn span {
+        display: block;
+      }
+      .choice-btn strong {
+        font-size: 0.94rem;
+      }
+      .choice-btn span {
+        margin-top: 0.08rem;
+        color: #746e5f;
+        font-size: 0.76rem;
+      }
+      .qty-block {
+        display: grid;
+        gap: 0.32rem;
+      }
+      .qty-label {
+        color: #6d6658;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+      .qty-stepper {
+        display: inline-grid;
+        grid-template-columns: 38px 50px 38px;
+        align-items: stretch;
+        width: max-content;
+        border-radius: 10px;
+        border: 1px solid rgba(122, 116, 96, 0.3);
+        background: white;
+        overflow: hidden;
+      }
+      .qty-btn {
+        width: 38px;
+        height: 38px;
+        border: none;
+        background: #f3efdf;
+        cursor: pointer;
+        color: #575244;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .qty-btn:first-child {
+        border-right: 1px solid rgba(122, 116, 96, 0.18);
+      }
+      .qty-btn:last-child {
+        border-left: 1px solid rgba(122, 116, 96, 0.18);
+      }
+      .qty-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .qty-value {
+        min-height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.98rem;
+      }
+      .availability {
+        color: #97917e;
+        font-size: 0.78rem;
+      }
+      .add-btn {
+        min-width: 182px;
+        min-height: 46px;
+        padding: 0.82rem 1.15rem;
+        border: 1px solid rgba(46, 88, 47, 0.3);
+        border-radius: 12px;
+        background: var(--green);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .feedback {
+        min-height: 1.2rem;
+        margin-top: 0.8rem;
+        color: var(--green);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .empty-state {
+        max-width: 640px;
+        margin: 4rem auto 0;
+        padding: 2.2rem 1.5rem;
+        text-align: center;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: var(--shadow);
+      }
+      .empty-state h1 {
+        margin-bottom: 0.55rem;
+        color: var(--green-deep);
+        font-family: "Playfair Display", serif;
+        font-size: 2.1rem;
+      }
+      .empty-state p {
+        color: var(--muted);
+        line-height: 1.7;
+      }
+      .empty-state a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 170px;
+        margin-top: 1.2rem;
+        padding: 0.82rem 1.2rem;
+        border-radius: 999px;
+        background: var(--green);
+        color: white;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      .guide-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 350;
+        background: rgba(12, 18, 10, 0.36);
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.24s ease,
+          visibility 0.24s ease;
+      }
+      .guide-overlay.active {
+        opacity: 1;
+        visibility: visible;
+      }
+      .guide-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: min(790px, 46vw);
+        max-width: 100%;
+        height: 100%;
+        background: #ffffff;
+        border-left: 1px solid rgba(150, 136, 101, 0.28);
+        box-shadow: -16px 0 40px rgba(15, 20, 12, 0.16);
+        transform: translateX(100%);
+        transition: transform 0.28s ease;
+        display: flex;
+        flex-direction: column;
+      }
+      .guide-overlay.active .guide-panel {
+        transform: translateX(0);
+      }
+      .guide-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.55rem 2rem 1.4rem;
+        border-bottom: 1px solid rgba(150, 136, 101, 0.38);
+      }
+      .guide-title {
+        color: var(--green);
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+      .guide-close {
+        border: none;
+        background: none;
+        color: #8f7550;
+        font-size: 2.15rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .guide-body {
+        flex: 1;
+        overflow: auto;
+        padding: 2rem;
+      }
+      .guide-table-wrap {
+        width: min(100%, 690px);
+        margin: 0 auto;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(42, 57, 29, 0.08);
+        border: 1px solid rgba(198, 208, 190, 0.82);
+      }
+      .guide-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+      }
+      .guide-table th {
+        padding: 0.95rem 1rem;
+        background: #2f6631;
+        color: white;
+        font-size: 0.92rem;
+        font-weight: 700;
+        text-align: left;
+        vertical-align: top;
+        border-right: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .guide-table th:last-child {
+        border-right: none;
+      }
+      .guide-table td {
+        padding: 0.92rem 1rem;
+        border-right: 1px solid rgba(173, 185, 165, 0.72);
+        border-top: 1px solid rgba(173, 185, 165, 0.72);
+        vertical-align: top;
+        line-height: 1.45;
+      }
+      .guide-table td:last-child {
+        border-right: none;
+      }
+      .guide-type-cell {
+        width: 106px;
+        word-break: break-word;
+        font-weight: 500;
+      }
+      .guide-list {
+        margin: 0;
+        padding-left: 1.2rem;
+      }
+      .guide-list li + li {
+        margin-top: 0.3rem;
+      }
+      .guide-table-wrap.compact {
+        width: min(100%, 620px);
+      }
+      .guide-table-wrap.compact .guide-table td,
+      .guide-table-wrap.compact .guide-table th {
+        text-align: left;
+      }
+      @media (max-width: 980px) {
+        .header {
+          padding: 1.2rem 2rem;
+        }
+        .mobile-menu-toggle {
+          display: inline-flex;
+        }
+        .nav-menu {
+          position: fixed;
+          top: 0;
+          left: -100%;
+          width: min(280px, 76vw);
+          height: 100vh;
+          padding: 5rem 2rem 2rem;
+          background: rgba(45, 90, 45, 0.98);
+          flex-direction: column;
+          gap: 1.5rem;
+          transition: left 0.25s ease;
+        }
+        .nav-menu.active {
+          left: 0;
+        }
+        .layout,
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+        .thumb-list {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .guide-panel {
+          width: min(100vw, 760px);
+        }
+      }
+      @media (max-width: 640px) {
+        .header {
+          padding: 1.2rem 1.5rem;
+        }
+        .logo {
+          font-size: 2.3rem;
+        }
+        .logo img {
+          width: 30px;
+          height: 30px;
+        }
+        .page-shell {
+          width: min(100% - 1rem, 1180px);
+        }
+        .thumb-list {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .choice-btn {
+          min-width: calc(50% - 0.35rem);
+          flex: 1 1 150px;
+        }
+        .guide-header,
+        .guide-body {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <a class="logo" href="home.html">
+        <img src="images/logo.svg" alt="PlantTrade Logo" />
+        PlantTrade
+      </a>
+      <button class="mobile-menu-toggle" id="mobileMenuToggle" type="button">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 6h16M4 12h16M4 18h16"
+          />
+        </svg>
+      </button>
+      <nav>
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="plants.html" class="active">Plants</a></li>
+          <li><a href="about.html">About</a></li>
+          <li><a href="about.html#contact">Contact</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <div class="cart-wrapper">
+          <button class="icon-btn" id="cartIcon" type="button">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+              />
+            </svg>
+            <span class="cart-badge" id="cartBadge">0</span>
+          </button>
+        </div>
+        <button
+          class="icon-btn"
+          type="button"
+          onclick="window.location.href = 'profile.html'"
+        >
+          <img
+            data-profile-avatar
+            src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
+            alt="Profile avatar"
+          />
+        </button>
+      </div>
+    </header>
+    <main class="page-shell" id="pageShell"></main>
+    <div class="guide-overlay" id="guideOverlay" aria-hidden="true">
+      <aside
+        class="guide-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guideTitle"
+      >
+        <div class="guide-header">
+          <h2 class="guide-title" id="guideTitle"></h2>
+          <button
+            class="guide-close"
+            id="guideCloseBtn"
+            type="button"
+            aria-label="Close guide"
+          >
+            ×
+          </button>
+        </div>
+        <div class="guide-body" id="guideBody"></div>
+      </aside>
+    </div>
+    <script src="shared-type-guide.js"></script>
+    <script src="shared-cart-storage.js"></script>
+    <script src="shared-cart-popup.js"></script>
+    <script src="shared-feedback-popup.js"></script>
+    <script src="shared-profile-avatar.js"></script>
+    <script>
+      const CURRENCY_SYMBOL = "\u20B1";
+      const CATALOG_ENDPOINT = "api/catalog.php";
+      const typeGuideStore = window.PlantTradeTypeGuide || {
+        getDefaultTypes() {
+          return [
+            { name: "Grafted", description: "", bestFor: "", maturityTime: "" },
+            {
+              name: "Marcotted",
+              description: "",
+              bestFor: "",
+              maturityTime: "",
+            },
+            {
+              name: "Seed-Grown",
+              description: "",
+              bestFor: "",
+              maturityTime: "",
+            },
+            { name: "Budded", description: "", bestFor: "", maturityTime: "" },
+            { name: "Cutting", description: "", bestFor: "", maturityTime: "" },
+          ];
+        },
+        getStoredTypes() {
+          return this.getDefaultTypes();
+        },
+      };
+      const variationTypes = typeGuideStore
+        .getDefaultTypes()
+        .map((item) => item.name);
+      const TYPE_MEDIA = {
+        Grafted: "images/Plants/grafted/grafted_chico.png",
+        "Seed-Grown": "images/Plants/coconut_trees/tacunan_dwarf.png",
+        Budded: "images/Plants/Budded/budded_american_lemon.png",
+        Marcotted: "images/plant2.webp",
+        Cutting: "images/Plants/Ornamental/pine_tree_small.png",
+      };
+      const SIZE_MEDIA = {
+        Small: "images/Plants/Budded/Calamansi_small.png",
+        Medium: "images/Plants/grafted/grafted_rambutan.png",
+        Large: "images/Plants/coconut_trees/golden_dwarf.png",
+        XL: "images/plant2.webp",
+      };
+      const CATEGORY_LABELS = {
+        "fruit-bearing": "Fruit-bearing",
+        ornamental: "Ornamental",
+        "forest-trees": "Forest Trees",
+      };
+      const pageShell = document.getElementById("pageShell");
+      const guideOverlay = document.getElementById("guideOverlay");
+      const guideTitle = document.getElementById("guideTitle");
+      const guideBody = document.getElementById("guideBody");
+      const guideCloseBtn = document.getElementById("guideCloseBtn");
+      const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+      const navMenu = document.getElementById("navMenu");
+      mobileMenuToggle.addEventListener("click", () =>
+        navMenu.classList.toggle("active"),
+      );
+      document.addEventListener("click", (event) => {
+        if (
+          !navMenu.contains(event.target) &&
+          !mobileMenuToggle.contains(event.target)
+        )
+          navMenu.classList.remove("active");
+      });
+      navMenu
+        .querySelectorAll("a")
+        .forEach((link) =>
+          link.addEventListener("click", () =>
+            navMenu.classList.remove("active"),
+          ),
+        );
+      const formatPeso = (value) =>
+        CURRENCY_SYMBOL +
+        Number(value).toLocaleString("en-PH", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+      function makePlaceholderImg(title, subtitle) {
+        return (
+          "data:image/svg+xml," +
+          encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200"><defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#eff4d8"/><stop offset="100%" stop-color="#d8e7c0"/></linearGradient></defs><rect width="1200" height="1200" fill="url(#g)"/><circle cx="930" cy="250" r="220" fill="#cadcb2" opacity="0.45"/><circle cx="280" cy="920" r="260" fill="#c5d7aa" opacity="0.35"/><rect x="150" y="180" width="900" height="840" rx="42" fill="#f8f6eb" stroke="#d9d7c5" stroke-width="10"/><text x="600" y="510" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="84" font-weight="700" fill="#2d5a2d">${String(title || "Plant Variation")}</text><text x="600" y="610" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="44" font-weight="500" fill="#6b725b">${String(subtitle || "Preview")}</text><text x="600" y="875" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="30" font-weight="600" fill="#a1895f">PlantTrade preview</text></svg>`,
+          )
+        );
+      }
+      function getProductFromUrl() {
+        const params = new URLSearchParams(window.location.search);
+        const categoryKey = params.get("cat") || "";
+        const plantName = params.get("plant") || "";
+        const varietyName = params.get("variety") || "";
+        if (!categoryKey || !plantName || !varietyName) return null;
+        return {
+          categoryKey,
+          categoryLabel: CATEGORY_LABELS[categoryKey] || "Plants",
+          plantName,
+          varietyName,
+          title: varietyName + " " + plantName,
+          basePrice: Number(params.get("price") || 0),
+          img: params.get("img") || "",
+        };
+      }
+      async function loadCatalogProduct(product) {
+        try {
+          const response = await fetch(CATALOG_ENDPOINT, {
+            headers: { Accept: "application/json" },
+          });
+          const result = await response.json();
+          if (!response.ok || !result.success || !result.data) return product;
+          const category = result.data[product.categoryKey];
+          const plant = category?.plants?.[product.plantName];
+          if (!plant || !Array.isArray(plant.varieties)) return product;
+          const variety = plant.varieties.find(
+            (item) => item && item.name === product.varietyName,
+          );
+          if (!variety) return product;
+          return {
+            ...product,
+            basePrice: Number(variety.price ?? product.basePrice ?? 0),
+            img: String(variety.img || product.img || ""),
+            typeGuideEntries: Array.isArray(result.typeGuide)
+              ? result.typeGuide
+                  .map((entry) => ({
+                    name: String(entry?.name || "").trim(),
+                    description: String(entry?.description || "").trim(),
+                    bestFor: String(entry?.bestFor || "").trim(),
+                    maturityTime: String(entry?.maturityTime || "").trim(),
+                  }))
+                  .filter((entry) => entry.name)
+              : [],
+            description:
+              String(variety.description || "").trim() ||
+              String(plant.description || "").trim(),
+            availableSizes: Array.isArray(variety.sizes)
+              ? variety.sizes
+                  .map((size) => String(size || "").trim())
+                  .filter(Boolean)
+              : [],
+            availableTypes: Array.isArray(variety.types)
+              ? variety.types
+                  .map((type) => String(type || "").trim())
+                  .filter(Boolean)
+              : [],
+            combinations: Array.isArray(variety.combinations)
+              ? variety.combinations
+                  .map((item) => ({
+                    inventoryId: Number(item?.inventoryId ?? 0),
+                    type: String(item?.type || "").trim(),
+                    size: String(item?.size || "").trim(),
+                    sizeInInches:
+                      item?.sizeInInches == null
+                        ? null
+                        : Number(item.sizeInInches),
+                    price: Number(item?.price ?? 0),
+                    stockQuantity: Math.max(0, Number(item?.stockQuantity ?? 0)),
+                    img: String(item?.img || "").trim(),
+                  }))
+                  .filter((item) => item.type && item.size)
+              : [],
+          };
+        } catch (error) {
+          return product;
+        }
+      }
+      function normalizeTypeOptions(types) {
+        const uniqueTypes = Array.from(
+          new Set(
+            (Array.isArray(types) ? types : [])
+              .map((type) => String(type || "").trim())
+              .filter(Boolean),
+          ),
+        );
+        if (!uniqueTypes.length) return [];
+        const defaultType = uniqueTypes.includes("Seed-Grown")
+          ? "Seed-Grown"
+          : uniqueTypes[0];
+        return [
+          defaultType,
+          ...uniqueTypes.filter((type) => type !== defaultType),
+        ];
+      }
+      function normalizeSizeOptions(sizes) {
+        return Array.from(
+          new Set(
+            (Array.isArray(sizes) ? sizes : [])
+              .map((size) => String(size || "").trim())
+              .filter(Boolean),
+          ),
+        );
+      }
+      function getAvailableCombinations(product) {
+        return Array.isArray(product.combinations)
+          ? product.combinations.filter(
+              (item) => item && item.type && item.size,
+            )
+          : [];
+      }
+      function getTypeOptions(product) {
+        const combinationTypes = normalizeTypeOptions(
+          getAvailableCombinations(product).map((item) => item.type),
+        );
+        if (combinationTypes.length) return combinationTypes;
+        const catalogTypes = normalizeTypeOptions(product.availableTypes);
+        if (catalogTypes.length) return catalogTypes;
+        if (product.plantName === "Lemon" || product.plantName === "Calamansi")
+          return ["Seed-Grown", "Budded", "Grafted"];
+        if (product.plantName === "Rambutan" || product.plantName === "Chico")
+          return ["Seed-Grown", "Grafted", "Marcotted"];
+        if (product.categoryKey === "ornamental")
+          return product.plantName === "Bonsai"
+            ? ["Seed-Grown", "Marcotted", "Cutting"]
+            : ["Seed-Grown", "Cutting"];
+        if (product.categoryKey === "forest-trees")
+          return ["Seed-Grown", "Grafted"];
+        return ["Seed-Grown", "Grafted"];
+      }
+      function getSizeOptions(product, type) {
+        const combinations = getAvailableCombinations(product);
+        if (combinations.length) {
+          const sizesFromCombinations = normalizeSizeOptions(
+            combinations
+              .filter((item) => !type || item.type === type)
+              .map((item) => item.size),
+          );
+          if (sizesFromCombinations.length) return sizesFromCombinations;
+        }
+        const catalogSizes = normalizeSizeOptions(product.availableSizes);
+        if (catalogSizes.length) return catalogSizes;
+        let sizes = [];
+        if (
+          product.categoryKey === "fruit-bearing" ||
+          product.categoryKey === "forest-trees"
+        )
+          sizes = ["Medium", "XL"];
+        else if (product.plantName === "Bonsai") sizes = ["Small", "Medium"];
+        else sizes = ["Small", "Medium", "Large"];
+        return sizes.length ? sizes : ["Medium"];
+      }
+      function getMatchingCombination(product, type, size) {
+        return getAvailableCombinations(product).find(
+          (item) => item.type === type && item.size === size,
+        );
+      }
+      function buildDescription(product) {
+        if (product.description) return product.description;
+        return (
+          product.title +
+          " is one of our " +
+          product.categoryLabel.toLowerCase() +
+          " selections, chosen for healthy roots, reliable growth, and a clean nursery presentation. Select a propagation type and plant size below to preview the matching variation image and fine-tune your order before adding it to cart."
+        );
+      }
+      function resolvePrimaryMedia(
+        product,
+        type,
+        size,
+        defaultType,
+        defaultSize,
+      ) {
+        const matchingCombination = getMatchingCombination(product, type, size);
+        if (!matchingCombination) {
+          return "";
+        }
+
+        return String(matchingCombination.img || "").trim();
+      }
+      function buildMediaItems(product, type, size, defaultType, defaultSize) {
+        const matchingCombination = getMatchingCombination(product, type, size);
+        if (!matchingCombination) {
+          return [];
+        }
+
+        const combinations = getAvailableCombinations(product);
+        const selectedLabel = type + " / " + size;
+
+        return combinations.map((item) => {
+          const itemType = String(item.type || "").trim();
+          const itemSize = String(item.size || "").trim();
+          const label = itemType + " / " + itemSize;
+          const imageSource = String(item.img || "").trim();
+
+          return {
+            inventoryId: Number(item.inventoryId || 0),
+            type: itemType,
+            size: itemSize,
+            src: imageSource,
+            fallback: makePlaceholderImg(product.title, label),
+            label: label || selectedLabel,
+          };
+        });
+      }
+      const typeAdjustment = (type) =>
+        ({
+          Grafted: 35,
+          "Seed-Grown": 0,
+          Budded: 28,
+          Marcotted: 22,
+          Cutting: 12,
+        })[type] || 0;
+      const sizeAdjustment = (size) =>
+        ({ Small: 0, Medium: 24, Large: 48, XL: 82 })[size] || 0;
+      function getDisplayPrice(product, type, size, defaultType, defaultSize) {
+        const matchingCombination = getMatchingCombination(product, type, size);
+        if (matchingCombination) return matchingCombination.price;
+        return Math.max(
+          product.basePrice,
+          product.basePrice +
+            typeAdjustment(type) +
+            sizeAdjustment(size) -
+            typeAdjustment(defaultType) -
+            sizeAdjustment(defaultSize),
+        );
+      }
+      function getStockCount(product, type, size) {
+        const matchingCombination = getMatchingCombination(product, type, size);
+        if (matchingCombination) return matchingCombination.stockQuantity;
+        return ({ Small: 18, Medium: 12, Large: 7, XL: 4 })[size] || 10;
+      }
+      function parseCartItem(item) {
+        if (!item || typeof item !== "object") return null;
+        if (item.productName && item.variation) {
+          return {
+            productName: String(item.productName),
+            variation: String(item.variation),
+            unitPrice: Number(item.unitPrice ?? item.price ?? 0),
+            quantity: Math.max(1, Number(item.quantity ?? 1)),
+            selected: Boolean(item.selected),
+            img: String(item.img || ""),
+            inventoryId: Number(item.inventoryId ?? 0) || 0,
+          };
+        }
+        const rawName = String(item.name || "").trim();
+        const parts = rawName.split(" - ");
+        const leftPart = parts[0] || rawName || "Plant Item";
+        const size = parts[1] || "Small";
+        const matchType = variationTypes.find((type) =>
+          leftPart.endsWith(" " + type),
+        );
+        let productName = leftPart;
+        let variationType = "Seed-Grown";
+        if (matchType) {
+          variationType = matchType;
+          productName = leftPart.slice(0, -(" " + matchType).length).trim();
+        }
+        return {
+          productName,
+          variation: variationType + ", " + size,
+          unitPrice:
+            Number(String(item.price || "0").replace(/[^\d.]/g, "")) || 0,
+          quantity: Math.max(1, Number(item.quantity ?? 1)),
+          selected: false,
+          img: String(item.img || ""),
+          inventoryId: Number(item.inventoryId ?? 0) || 0,
+        };
+      }
+      async function loadCartItems() {
+        try {
+          const parsed = window.PlantTradeCartStorage
+            ? await window.PlantTradeCartStorage.getCartItems()
+            : [];
+          return Array.isArray(parsed)
+            ? parsed.map(parseCartItem).filter(Boolean)
+            : [];
+        } catch (error) {
+          return [];
+        }
+      }
+      async function saveCartItems(items) {
+        const payload = items.map((item) => {
+          const [type = "Seed-Grown", size = "Small"] = item.variation
+            .split(",")
+            .map((part) => part.trim());
+          return {
+            productName: item.productName,
+            variation: item.variation,
+            unitPrice: item.unitPrice,
+            quantity: item.quantity,
+            selected: item.selected,
+            img: item.img,
+            inventoryId: item.inventoryId,
+            name: item.productName + " " + type + " - " + size,
+            price: formatPeso(item.unitPrice),
+          };
+        });
+        if (window.PlantTradeCartStorage) {
+          await window.PlantTradeCartStorage.setCartItems(payload);
+        }
+      }
+      function renderEmptyState() {
+        pageShell.innerHTML = `<section class="empty-state"><h1>Plant preview unavailable</h1><p>Open a product from the plants catalog first so we know which plant variation to display here.</p><a href="plants.html">Back To Plants</a></section>`;
+      }
+      function getTypeGuideMarkup(product) {
+        const rows =
+          Array.isArray(product?.typeGuideEntries) &&
+          product.typeGuideEntries.length
+            ? product.typeGuideEntries
+            : typeGuideStore.getStoredTypes();
+
+        if (!rows.length) {
+          return `<p>No type guide entries are available yet.</p>`;
+        }
+
+        return `<div class="guide-table-wrap"><table class="guide-table"><thead><tr><th style="width:106px;">Type</th><th>Description</th><th style="width:170px;">Best For</th><th style="width:150px;">Maturity Time</th></tr></thead><tbody>${rows
+          .map(
+            (row) =>
+              `<tr><td class="guide-type-cell">${escapeHtml(
+                row.name,
+              )}</td><td>${escapeHtml(row.description)}</td><td>${escapeHtml(
+                row.bestFor,
+              )}</td><td>${escapeHtml(row.maturityTime)}</td></tr>`,
+          )
+          .join("")}</tbody></table></div>`;
+      }
+      function getSizeGuideMarkup() {
+        return `<div class="guide-table-wrap compact"><table class="guide-table"><thead><tr><th style="width:140px;">Size</th><th style="width:220px;">Inch</th><th style="width:220px;">Feet</th></tr></thead><tbody><tr><td>Small</td><td>10 - 12</td><td>0.8 - 1</td></tr><tr><td>Medium</td><td>13 - 24</td><td>1 - 2</td></tr><tr><td>Large</td><td>24 - 36</td><td>2 - 3</td></tr><tr><td>XL</td><td>40 - 60</td><td>4 - 5</td></tr></tbody></table></div>`;
+      }
+      function openGuide(kind, product) {
+        if (kind === "type") {
+          guideTitle.textContent = "Type Guide";
+          guideBody.innerHTML = getTypeGuideMarkup(product);
+        } else {
+          guideTitle.textContent = "Size Guide";
+          guideBody.innerHTML = getSizeGuideMarkup();
+        }
+        guideOverlay.classList.add("active");
+        guideOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      }
+      function closeGuide() {
+        guideOverlay.classList.remove("active");
+        guideOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+      }
+      guideCloseBtn.addEventListener("click", closeGuide);
+      guideOverlay.addEventListener("click", (event) => {
+        if (event.target === guideOverlay) closeGuide();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (
+          event.key === "Escape" &&
+          guideOverlay.classList.contains("active")
+        ) {
+          closeGuide();
+        }
+      });
+      function renderProductPage(product) {
+        const typeOptions = getTypeOptions(product);
+        const defaultType = typeOptions[0];
+        const defaultSize = getSizeOptions(product, defaultType)[0];
+        let selectedType = defaultType;
+        let selectedSize = defaultSize;
+        let quantity = 1;
+        let activeIndex = 0;
+        let mediaItems = [];
+        document.title = "PlantTrade - " + product.title;
+        pageShell.innerHTML = `<div class="breadcrumb"><a href="home.html">Home</a><span>/</span><a href="plants.html">Plants</a><span>/</span><span>${product.categoryLabel}</span><span>/</span><span>${product.plantName}</span><span>/</span><span>${product.varietyName}</span></div><section class="layout"><div class="gallery"><figure class="main-card"><div class="main-photo-wrap"><img id="mainPhoto" alt="${product.title}" /><div class="selection-pill" id="selectionPill"></div></div></figure><div class="thumb-list" id="thumbList"></div></div><section><h1 class="title">${product.title}</h1><p class="desc">${buildDescription(product)}</p><div class="meta"><div><div class="price-label">Unit Price</div><div class="price-value" id="priceValue"></div></div><div class="stock-note" id="stockNote"></div></div><div class="option-section"><div class="option-head"><div class="option-title">Variations</div><div class="guide-links"><button id="typeGuideBtn" type="button">Type Guide</button><button id="sizeGuideBtn" type="button">Size Guide</button></div></div><div style="margin-top:0.2rem;"><div class="option-title" style="font-size:0.94rem;">Type</div><div class="choice-row" id="typeChoices"></div></div><div style="margin-top:0.9rem;"><div class="option-title" style="font-size:0.94rem;">Size</div><div class="choice-row" id="sizeChoices"></div></div></div><div class="purchase" style="margin-top:1.35rem;"><div class="qty-block"><div class="qty-label">Quantity</div><div class="qty-stepper"><button class="qty-btn" id="decreaseQtyBtn" type="button" aria-label="Decrease quantity">-</button><div class="qty-value" id="qtyValue">1</div><button class="qty-btn" id="increaseQtyBtn" type="button" aria-label="Increase quantity">+</button></div><div class="availability" id="availabilityText"></div></div><button class="add-btn" id="addToCartBtn" type="button">Add to Cart</button></div><div class="feedback" id="feedbackText"></div></section></section>`;
+        const mainPhoto = document.getElementById("mainPhoto");
+        const selectionPill = document.getElementById("selectionPill");
+        const thumbList = document.getElementById("thumbList");
+        const priceValue = document.getElementById("priceValue");
+        const stockNote = document.getElementById("stockNote");
+        const availabilityText = document.getElementById("availabilityText");
+        const qtyValue = document.getElementById("qtyValue");
+        const feedbackText = document.getElementById("feedbackText");
+        const typeChoices = document.getElementById("typeChoices");
+        const sizeChoices = document.getElementById("sizeChoices");
+        const decreaseQtyBtn = document.getElementById("decreaseQtyBtn");
+        const increaseQtyBtn = document.getElementById("increaseQtyBtn");
+        function applyImage(element, item) {
+          const fallback =
+            item.fallback || makePlaceholderImg(product.title, item.label);
+          element.alt = item.label;
+          element.src = item.src || fallback;
+          element.onerror = () => {
+            if (element.src !== fallback) element.src = fallback;
+          };
+        }
+        function renderChoices(container, options, selected, onSelect) {
+          container.innerHTML = "";
+          options.forEach((option) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className =
+              "choice-btn" + (selected === option ? " active" : "");
+            button.innerHTML = `<strong>${option}</strong><span>${selected === option ? "Selected variation" : "Tap to preview"}</span>`;
+            button.addEventListener("click", () => onSelect(option));
+            container.appendChild(button);
+          });
+        }
+        function renderGallery() {
+          mediaItems = buildMediaItems(
+            product,
+            selectedType,
+            selectedSize,
+            defaultType,
+            defaultSize,
+          );
+          thumbList.innerHTML = "";
+
+          if (!mediaItems.length) {
+            activeIndex = 0;
+            mainPhoto.removeAttribute("src");
+            mainPhoto.style.display = "none";
+            selectionPill.textContent = "Unavailable combination";
+            thumbList.innerHTML =
+              '<div style="padding:0.9rem 1rem; border:1px dashed rgba(88, 110, 79, 0.28); border-radius:18px; background:#f6f2e8; color:#6b725b; font-size:0.92rem;">No image preview is shown because this type and size combination is not available.</div>';
+            return;
+          }
+
+          const selectedMediaIndex = mediaItems.findIndex(
+            (item) => item.type === selectedType && item.size === selectedSize,
+          );
+          activeIndex = selectedMediaIndex >= 0 ? selectedMediaIndex : 0;
+          mainPhoto.style.display = "";
+          selectionPill.textContent = mediaItems[activeIndex].label;
+          applyImage(mainPhoto, mediaItems[activeIndex]);
+          mediaItems.forEach((item, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className =
+              "thumb-btn" + (index === activeIndex ? " active" : "");
+            const image = document.createElement("img");
+            applyImage(image, item);
+            button.appendChild(image);
+            button.addEventListener("click", () => {
+              if (item.type !== selectedType || item.size !== selectedSize) {
+                selectedType = item.type;
+                selectedSize = item.size;
+                quantity = 1;
+                feedbackText.textContent = "";
+                refresh();
+                return;
+              }
+
+              activeIndex = index;
+              renderGallery();
+            });
+            thumbList.appendChild(button);
+          });
+        }
+        function renderMeta() {
+          const stockCount = getStockCount(product, selectedType, selectedSize);
+          const activeCombination = getMatchingCombination(
+            product,
+            selectedType,
+            selectedSize,
+          );
+          priceValue.textContent = formatPeso(
+            getDisplayPrice(
+              product,
+              selectedType,
+              selectedSize,
+              defaultType,
+              defaultSize,
+            ),
+          );
+          stockNote.textContent =
+            activeCombination
+              ? "Prepared in " + selectedType.toLowerCase() + " stock."
+              : "Variation preview based on current selection.";
+          quantity = Math.min(quantity, stockCount);
+          availabilityText.textContent =
+            stockCount +
+            " pieces available for " +
+            selectedSize.toLowerCase() +
+            " size";
+          qtyValue.textContent = String(quantity);
+          decreaseQtyBtn.disabled = quantity <= 1;
+          increaseQtyBtn.disabled = quantity >= stockCount;
+        }
+        function refresh() {
+          const sizeOptions = getSizeOptions(product, selectedType);
+          if (!sizeOptions.includes(selectedSize)) {
+            selectedSize = sizeOptions[0];
+            quantity = 1;
+          }
+          renderChoices(typeChoices, typeOptions, selectedType, (option) => {
+            selectedType = option;
+            const nextSizes = getSizeOptions(product, selectedType);
+            selectedSize = nextSizes[0];
+            quantity = 1;
+            activeIndex = 0;
+            feedbackText.textContent = "";
+            refresh();
+          });
+          renderChoices(sizeChoices, sizeOptions, selectedSize, (option) => {
+            selectedSize = option;
+            quantity = 1;
+            activeIndex = 0;
+            feedbackText.textContent = "";
+            refresh();
+          });
+          renderGallery();
+          renderMeta();
+        }
+        document
+          .getElementById("typeGuideBtn")
+          .addEventListener("click", () => openGuide("type", product));
+        document
+          .getElementById("sizeGuideBtn")
+          .addEventListener("click", () => openGuide("size", product));
+        decreaseQtyBtn.addEventListener("click", () => {
+          quantity = Math.max(1, quantity - 1);
+          renderMeta();
+        });
+        increaseQtyBtn.addEventListener("click", () => {
+          quantity = Math.min(
+            getStockCount(product, selectedType, selectedSize),
+            quantity + 1,
+          );
+          renderMeta();
+        });
+        document
+          .getElementById("addToCartBtn")
+          .addEventListener("click", async () => {
+            const unitPrice = getDisplayPrice(
+              product,
+              selectedType,
+              selectedSize,
+              defaultType,
+              defaultSize,
+            );
+            const cartItems = await loadCartItems();
+            const variation = selectedType + ", " + selectedSize;
+            const currentImage = mainPhoto.getAttribute("src") || product.img;
+            const activeCombination = getMatchingCombination(
+              product,
+              selectedType,
+              selectedSize,
+            );
+            const nextItem = {
+              productName: product.title,
+              variation,
+              unitPrice,
+              quantity,
+              selected: false,
+              img: currentImage,
+              inventoryId: Number(activeCombination?.inventoryId ?? 0) || 0,
+            };
+            const existing = cartItems.find(
+              (item) =>
+                item.productName === nextItem.productName &&
+                item.variation === nextItem.variation,
+            );
+            if (existing) {
+              existing.quantity += nextItem.quantity;
+              existing.unitPrice = nextItem.unitPrice;
+              existing.img = nextItem.img;
+              existing.inventoryId = nextItem.inventoryId;
+            } else {
+              cartItems.push(nextItem);
+            }
+            await saveCartItems(cartItems);
+            if (
+              window.PlantTradeCart &&
+              typeof window.PlantTradeCart.refresh === "function"
+            )
+              window.PlantTradeCart.refresh();
+            feedbackText.textContent = "";
+            if (window.PlantTradePopup) {
+              window.PlantTradePopup.notice(
+                quantity +
+                  " " +
+                  product.title +
+                  " added to cart as " +
+                  variation +
+                  ".",
+                {
+                  title: "Added To Cart",
+                  tone: "success",
+                  autoCloseMs: 1800,
+                  confirmText: "Close",
+                },
+              );
+            }
+          });
+        refresh();
+      }
+      async function initProductPage() {
+        const product = getProductFromUrl();
+        if (!product) {
+          renderEmptyState();
+          return;
+        }
+        const hydratedProduct = await loadCatalogProduct(product);
+        renderProductPage(hydratedProduct);
+      }
+      initProductPage();
+    </script>
+  </body>
+</html>

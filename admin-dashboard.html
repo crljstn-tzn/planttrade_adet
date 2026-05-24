@@ -1,0 +1,1061 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Admin Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-admin-inbox.css" />
+    <script src="shared-admin-auth.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #24512e;
+        --green-800: #2f6a38;
+        --green-700: #4c8b54;
+        --green-500: #86c087;
+        --green-200: #d8f0c9;
+        --green-100: #eaf8dd;
+        --cream-50: #f8f9dc;
+        --cream-100: #f2f5d0;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-strong: #ffffff;
+        --text-900: #254129;
+        --text-700: #59725e;
+        --line: rgba(61, 103, 66, 0.18);
+        --shadow: 0 20px 38px rgba(36, 62, 31, 0.12);
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(circle at top right, rgba(203, 239, 184, 0.9), transparent 30%),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0 1.25rem 1.25rem 0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1.25rem);
+        margin-top: 0;
+        padding: 1.45rem 1.1rem;
+        border-radius: 0 0 26px 0;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(232, 246, 214, 0.92) 24%, rgba(49, 103, 58, 0.96) 100%);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -18% -10%;
+        height: 240px;
+        background: radial-gradient(circle, rgba(171, 219, 158, 0.16), transparent 65%);
+        pointer-events: none;
+      }
+
+      .sidebar-brand {
+        padding: 0.95rem 0.9rem 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      .brand-mark img {
+        width: min(100%, 170px);
+        height: auto;
+        display: block;
+      }
+
+      .brand-copy small {
+        display: block;
+        margin-top: 0.2rem;
+        color: #66816a;
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+
+      .admin-label {
+        margin-top: 1rem;
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 2rem;
+      }
+
+      .sidebar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 50px;
+        padding: 0.85rem 1rem;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--green-900);
+        text-align: left;
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+      }
+
+      .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-link:hover {
+        transform: translateX(2px);
+      }
+
+      .sidebar-link.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 20px rgba(31, 66, 39, 0.18);
+      }
+
+      .dashboard-main {
+        padding: 1.45rem 0 1.2rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .topbar h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1;
+      }
+
+      .topbar p {
+        margin-top: 0.45rem;
+        color: var(--text-700);
+        font-size: 1rem;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--green-900);
+        box-shadow: 0 10px 22px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .icon-circle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .admin-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .admin-pill img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        object-fit: cover;
+      }
+
+      .admin-meta {
+        text-align: left;
+        line-height: 1.1;
+      }
+
+      .admin-meta strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .admin-meta span {
+        color: var(--text-700);
+        font-size: 0.83rem;
+      }
+
+      .admin-pill svg {
+        width: 16px;
+        height: 16px;
+        color: var(--text-700);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 0.95rem;
+        padding: 1.2rem 1.3rem;
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.62);
+      }
+
+      .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(224, 246, 199, 0.92), rgba(198, 232, 170, 0.9));
+        color: var(--green-900);
+        flex-shrink: 0;
+      }
+
+      .stat-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .stat-copy {
+        min-width: 0;
+      }
+
+      .stat-copy p {
+        color: var(--text-700);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .stat-copy strong {
+        display: block;
+        margin-top: 0.18rem;
+        font-size: 2rem;
+        line-height: 1;
+      }
+
+      .stat-delta {
+        margin-top: 0.35rem;
+        color: #42a552;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .insights-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) 320px;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .panel {
+        border-radius: 20px;
+        background: var(--surface-strong);
+        box-shadow: var(--shadow);
+        border: 2px solid rgba(67, 111, 69, 0.22);
+      }
+
+      .chart-card {
+        padding: 1rem 1.2rem 1.15rem;
+      }
+
+      .chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .eyebrow {
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+
+      .chart-value {
+        margin-top: 0.25rem;
+        color: var(--green-800);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .low-stock-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 48px;
+        min-height: 48px;
+        padding: 0.5rem;
+        border-radius: 16px;
+        background: rgba(255, 165, 69, 0.14);
+        color: #b6611a;
+      }
+
+      .chart-shell {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+
+      .axis-y {
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .chart-stage {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(255, 245, 219, 0.74) 0%, rgba(255, 252, 241, 0.9) 100%);
+        border: 1px solid rgba(208, 153, 73, 0.2);
+      }
+
+      .low-stock-copy {
+        min-width: 0;
+      }
+
+      .low-stock-name {
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--green-900);
+      }
+
+      .low-stock-meta {
+        margin-top: 0.2rem;
+        color: var(--text-700);
+        font-size: 0.78rem;
+      }
+
+      .low-stock-count {
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .low-stock-count strong {
+        display: block;
+        color: #b6611a;
+        font-size: 1rem;
+      }
+
+      .low-stock-count span {
+        display: block;
+        margin-top: 0.15rem;
+        color: var(--text-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .axis-x {
+        margin-top: 0.8rem;
+        color: var(--text-700);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .activity-card {
+        padding: 1rem;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .panel-head h2 {
+        font-size: 1.1rem;
+      }
+
+      .mini-btn {
+        border: none;
+        border-radius: 10px;
+        padding: 0.48rem 0.72rem;
+        background: rgba(67, 111, 69, 0.12);
+        color: var(--green-900);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .activity-list {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1rem;
+      }
+
+      .activity-item {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: center;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .activity-item:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+      }
+
+      .activity-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #38b94d, #1f8f39);
+        color: white;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .activity-copy strong {
+        display: block;
+        font-size: 0.94rem;
+      }
+
+      .activity-copy span {
+        display: block;
+        margin-top: 0.15rem;
+        color: var(--text-700);
+        font-size: 0.76rem;
+      }
+
+      .activity-time {
+        color: var(--text-700);
+        font-size: 0.72rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .status-overview-list {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+
+      .status-overview-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.82rem 0.95rem;
+        border-radius: 14px;
+        background: rgba(241, 249, 235, 0.9);
+        border: 1px solid rgba(67, 111, 69, 0.12);
+      }
+
+      .status-overview-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-width: 0;
+        font-weight: 700;
+      }
+
+      .status-overview-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+        flex-shrink: 0;
+        background: #d3b14c;
+      }
+
+      .status-overview-dot.confirmed {
+        background: #5297d9;
+      }
+
+      .status-overview-dot.ready-for-pickup {
+        background: #4ca9c9;
+      }
+
+      .status-overview-dot.out-for-delivery {
+        background: #6877db;
+      }
+
+      .status-overview-dot.completed {
+        background: #3da34a;
+      }
+
+      .status-overview-dot.cancelled {
+        background: #d46868;
+      }
+
+      .status-overview-value {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--green-900);
+      }
+
+      .transactions-card {
+        margin-top: 1rem;
+        border-radius: 20px;
+        overflow: hidden;
+        background: var(--surface-strong);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(67, 111, 69, 0.18);
+      }
+
+      .transactions-head {
+        padding: 1rem 1.2rem;
+        background: linear-gradient(180deg, var(--green-800), #2b703a);
+        color: white;
+      }
+
+      .transactions-head h2 {
+        font-size: 1.35rem;
+      }
+
+      .transactions-head p {
+        margin-top: 0.2rem;
+        color: rgba(255, 255, 255, 0.74);
+        font-size: 0.88rem;
+      }
+
+      .table-head,
+      .table-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.4fr) 120px 120px;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .table-head {
+        padding: 0.85rem 1.2rem;
+        background: linear-gradient(180deg, rgba(77, 129, 78, 0.15), rgba(77, 129, 78, 0.06));
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .table-row {
+        padding: 0.82rem 1.2rem;
+        border-top: 1px solid rgba(67, 111, 69, 0.1);
+      }
+
+      .table-row:nth-child(odd) {
+        background: rgba(224, 247, 207, 0.65);
+      }
+
+      .customer-cell,
+      .plant-cell {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        min-width: 0;
+      }
+
+      .customer-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #3dae45, #248234);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .plant-thumb {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .amount {
+        font-weight: 700;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: fit-content;
+        min-width: 90px;
+        padding: 0.38rem 0.8rem;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .status-pill.pending {
+        background: rgba(255, 196, 91, 0.14);
+        color: #c38717;
+        border: 1px solid rgba(255, 196, 91, 0.58);
+      }
+
+      .status-pill.completed {
+        background: rgba(73, 170, 82, 0.14);
+        color: #1f8f39;
+        border: 1px solid rgba(73, 170, 82, 0.42);
+      }
+
+      .see-more {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.95rem 1.2rem 1.1rem;
+        background: linear-gradient(180deg, rgba(214, 247, 196, 0.85), rgba(211, 246, 190, 0.72));
+        color: var(--green-900);
+        font-weight: 700;
+      }
+
+      .see-more-dot {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(67, 111, 69, 0.42);
+      }
+
+      @media (max-width: 1180px) {
+        .dashboard-shell {
+          grid-template-columns: 240px minmax(0, 1fr);
+        }
+
+        .stats-grid,
+        .insights-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .dashboard-shell {
+          grid-template-columns: 1fr;
+          padding: 0 1rem 1rem;
+        }
+
+        .sidebar {
+          position: static;
+          min-height: 0;
+          border-radius: 0 0 24px 24px;
+        }
+
+        .sidebar-nav {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .topbar-actions {
+          justify-content: space-between;
+        }
+
+        .table-head,
+        .table-row {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .sidebar-nav,
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .brand-mark img {
+          width: min(100%, 140px);
+          height: auto;
+        }
+
+        .table-head {
+          display: none;
+        }
+
+        .table-row {
+          grid-template-columns: 1fr;
+          gap: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <a class="brand-mark" href="home.html" aria-label="PlantTrade Home">
+            <img src="images/Admin logo.png" alt="PlantTrade Admin Logo" />
+          </a>
+          <div class="admin-label">Admin Account</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <a class="sidebar-link active" href="admin-dashboard.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v6h-7zM4 15h7v3H4z" />
+            </svg>
+            Overview
+          </a>
+          <a class="sidebar-link" href="admin-products.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6h15l-1.5 9h-12zM6 6L4 3M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z" />
+            </svg>
+            Products
+          </a>
+          <a class="sidebar-link" href="admin-customers.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1" />
+            </svg>
+            Customers
+          </a>
+          <a class="sidebar-link" href="admin-transactions.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10V5m0 14v-3m9-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Transactions
+          </a>
+          <a class="sidebar-link" href="admin-reports.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6m4 6V7m4 10V4M5 19h14" />
+            </svg>
+            Reports
+          </a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div>
+            <h1>Admin Dashboard</h1>
+            <p>Detailed information about your store</p>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="icon-circle" type="button" aria-label="Notifications">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+              </svg>
+            </button>
+
+            <button class="admin-pill" type="button">
+              <img
+                data-profile-avatar
+                data-default-src="images/plant1.jpg"
+                src="images/plant1.jpg"
+                alt="Admin avatar"
+              />
+              <span class="admin-meta">
+                <strong>Cayla C.</strong>
+                <span>Admin</span>
+              </span>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m0 0H9m6 0v6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div class="stat-copy">
+              <p>Total Orders this Month</p>
+              <strong data-stat-value="sales">0</strong>
+              <div class="stat-delta" data-stat-delta="sales">0% vs last month</div>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 11V5m4 12V9m4 8V4M3 20h18M7 17v-4" />
+              </svg>
+            </div>
+            <div class="stat-copy">
+              <p>Total Revenue this Month</p>
+              <strong data-stat-value="revenue">&#8369;0.00</strong>
+              <div class="stat-delta" data-stat-delta="revenue">0% vs last month</div>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 .895-4 2s1.79 2 4 2 4 .895 4 2-1.79 2-4 2m0-10V5m0 14v-2m9-5a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div class="stat-copy">
+              <p>Total Profit this Month</p>
+              <strong data-stat-value="profit">&#8369;0.00</strong>
+              <div class="stat-delta" data-stat-delta="profit">0% vs last month</div>
+            </div>
+          </article>
+        </section>
+
+        <section class="insights-grid">
+          <article class="panel chart-card">
+            <div class="chart-head">
+              <div>
+                <div class="eyebrow">Inventory attention</div>
+                <div class="chart-value">Low Stock</div>
+              </div>
+
+              <div class="low-stock-badge" aria-hidden="true">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" width="24" height="24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86l-8 14A1 1 0 003.14 19h17.72a1 1 0 00.85-1.5l-8-14a1 1 0 00-1.72 0z" />
+                </svg>
+              </div>
+            </div>
+
+            <div class="chart-shell">
+              <div class="axis-y" id="lowStockList">
+                <div class="chart-stage">
+                  <div class="low-stock-copy">
+                    <div class="low-stock-name">No low stock items</div>
+                    <div class="low-stock-meta">Everything is above the alert threshold.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="axis-x">
+                Thresholds: Grafted plants `10`, Ornamental `12`, Forest Trees `30`
+              </div>
+            </div>
+          </article>
+
+          <article class="panel activity-card">
+            <div class="panel-head">
+              <h2>Order Status Overview</h2>
+            </div>
+
+            <div class="status-overview-list" id="statusOverviewList">
+              <div class="status-overview-item">
+                <span class="status-overview-label"><span class="status-overview-dot"></span>Pending</span>
+                <strong class="status-overview-value">0</strong>
+              </div>
+            </div>
+          </article>
+        </section>
+
+      </main>
+    </div>
+
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-admin-inbox.js"></script>
+    <script>
+      const OVERVIEW_ENDPOINT = "api/admin-overview.php";
+
+      function formatPeso(value) {
+        return new Intl.NumberFormat("en-PH", {
+          style: "currency",
+          currency: "PHP",
+          minimumFractionDigits: 2,
+        }).format(Number(value || 0));
+      }
+
+      function formatPercentDelta(value) {
+        const numeric = Number(value || 0);
+        const safeValue = Number.isFinite(numeric) ? numeric : 0;
+        const sign = safeValue > 0 ? "+" : "";
+        return `${sign}${safeValue.toFixed(1)}% vs last month`;
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function loadOverview() {
+        const response = await fetch(OVERVIEW_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.overview) {
+          throw new Error(result.message || "Unable to load dashboard data.");
+        }
+
+        return result.overview;
+      }
+
+      function renderDashboard(overview) {
+        const salesValue = document.querySelector('[data-stat-value="sales"]');
+        const revenueValue = document.querySelector('[data-stat-value="revenue"]');
+        const profitValue = document.querySelector('[data-stat-value="profit"]');
+        const salesDelta = document.querySelector('[data-stat-delta="sales"]');
+        const revenueDelta = document.querySelector('[data-stat-delta="revenue"]');
+        const profitDelta = document.querySelector('[data-stat-delta="profit"]');
+        const lowStockList = document.getElementById("lowStockList");
+        const statusOverviewList = document.getElementById("statusOverviewList");
+
+        if (salesValue) {
+          salesValue.textContent = String(overview.totalSales || 0);
+        }
+        if (revenueValue) {
+          revenueValue.textContent = formatPeso(overview.totalRevenue || 0);
+        }
+        if (profitValue) {
+          profitValue.textContent = formatPeso(overview.totalProfitMonth || 0);
+        }
+        if (salesDelta) {
+          salesDelta.textContent = formatPercentDelta(overview.kpiComparisons?.salesVsLastMonthPercent);
+        }
+        if (revenueDelta) {
+          revenueDelta.textContent = formatPercentDelta(overview.kpiComparisons?.revenueVsLastMonthPercent);
+        }
+        if (profitDelta) {
+          profitDelta.textContent = formatPercentDelta(overview.kpiComparisons?.profitVsLastMonthPercent);
+        }
+
+        if (lowStockList) {
+          const lowStockItems = Array.isArray(overview.lowStockItems) ? overview.lowStockItems : [];
+          lowStockList.innerHTML = lowStockItems.length
+            ? lowStockItems
+                .map((item) => `
+                  <div class="chart-stage">
+                    <div class="low-stock-copy">
+                      <div class="low-stock-name">${escapeHtml(item.name || "Plant Item")}</div>
+                      <div class="low-stock-meta">${escapeHtml(item.meta || "Threshold watch")}</div>
+                    </div>
+                    <div class="low-stock-count">
+                      <strong>${escapeHtml(String(item.stock || 0))}</strong>
+                      <span>Threshold ${escapeHtml(String(item.threshold || 0))}</span>
+                    </div>
+                  </div>
+                `)
+                .join("")
+            : `
+                <div class="chart-stage">
+                  <div class="low-stock-copy">
+                    <div class="low-stock-name">No low stock items</div>
+                    <div class="low-stock-meta">Everything is above the alert threshold.</div>
+                  </div>
+                </div>
+              `;
+        }
+
+        if (statusOverviewList) {
+          const statusOverview = overview.orderStatusOverview || {};
+          const items = [
+            ["Pending", "pending"],
+            ["Confirmed", "confirmed"],
+            ["Ready for Pickup", "ready-for-pickup"],
+            ["Out for Delivery", "out-for-delivery"],
+            ["Completed", "completed"],
+            ["Cancelled", "cancelled"],
+          ];
+
+          statusOverviewList.innerHTML = items
+            .map(([label, key]) => `
+              <div class="status-overview-item">
+                <span class="status-overview-label"><span class="status-overview-dot ${escapeHtml(key)}"></span>${escapeHtml(label)}</span>
+                <strong class="status-overview-value">${escapeHtml(String(statusOverview[label] || 0))}</strong>
+              </div>
+            `)
+            .join("");
+        }
+      }
+
+      async function initDashboard() {
+        try {
+          const overview = await loadOverview();
+          renderDashboard(overview);
+        } catch (error) {
+          const lowStockList = document.getElementById("lowStockList");
+          const statusOverviewList = document.getElementById("statusOverviewList");
+          if (lowStockList) {
+            lowStockList.innerHTML = `<div class="empty-state">${escapeHtml(error.message || "Unable to load dashboard data.")}</div>`;
+          }
+          if (statusOverviewList) {
+            statusOverviewList.innerHTML = `<div class="empty-state">${escapeHtml(error.message || "Unable to load dashboard data.")}</div>`;
+          }
+        }
+      }
+
+      initDashboard();
+    </script>
+  </body>
+</html>

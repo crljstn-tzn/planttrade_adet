@@ -1,0 +1,2086 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Admin Transactions</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-admin-inbox.css" />
+    <link rel="stylesheet" href="shared-invoice-modal.css" />
+    <link rel="stylesheet" href="shared-feedback-popup.css" />
+    <script src="shared-admin-auth.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #24512e;
+        --green-800: #2f6a38;
+        --green-700: #4c8b54;
+        --green-500: #86c087;
+        --green-200: #d8f0c9;
+        --green-120: #e6f7d8;
+        --green-100: #eaf8dd;
+        --cream-50: #f8f9dc;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-strong: #ffffff;
+        --text-900: #254129;
+        --text-700: #59725e;
+        --line: rgba(61, 103, 66, 0.18);
+        --shadow: 0 20px 38px rgba(36, 62, 31, 0.12);
+        --orange: #ff9b1c;
+        --red: #ff4136;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(
+            circle at top right,
+            rgba(203, 239, 184, 0.9),
+            transparent 30%
+          ),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0 1.25rem 1.25rem 0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1.25rem);
+        padding: 1.45rem 1.1rem;
+        border-radius: 0 0 26px 0;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.78) 0%,
+          rgba(232, 246, 214, 0.92) 24%,
+          rgba(49, 103, 58, 0.96) 100%
+        );
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -18% -10%;
+        height: 240px;
+        background: radial-gradient(
+          circle,
+          rgba(171, 219, 158, 0.16),
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+
+      .sidebar-brand {
+        padding: 0.95rem 0.9rem 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      .brand-mark img {
+        width: min(100%, 170px);
+        height: auto;
+        display: block;
+      }
+
+      .brand-copy small {
+        display: block;
+        margin-top: 0.2rem;
+        color: #66816a;
+        font-size: 0.62rem;
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+
+      .admin-label {
+        margin-top: 1rem;
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 2rem;
+      }
+
+      .sidebar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 50px;
+        padding: 0.85rem 1rem;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--green-900);
+        text-align: left;
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 700;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease,
+          color 0.2s ease;
+      }
+
+      .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-link:hover {
+        transform: translateX(2px);
+      }
+
+      .sidebar-link.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 20px rgba(31, 66, 39, 0.18);
+      }
+
+      .dashboard-main {
+        padding: 1.45rem 0 1.2rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.4rem;
+      }
+
+      .topbar-copy h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1;
+      }
+
+      .topbar-copy p {
+        margin-top: 0.6rem;
+        color: var(--text-700);
+        font-size: 1rem;
+      }
+
+      .topbar-actions {
+        display: grid;
+        justify-items: end;
+        gap: 0.85rem;
+      }
+
+      .topbar-account-row,
+      .topbar-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .topbar-controls {
+        justify-content: flex-end;
+        flex-wrap: nowrap;
+        margin-top: 1rem;
+      }
+
+      .transaction-subtabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+        margin-top: 1rem;
+      }
+
+      .transaction-subtab {
+        min-height: 40px;
+        padding: 0.65rem 1rem;
+        border: 1px solid rgba(77, 129, 78, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.84);
+        color: var(--text-700);
+        font-size: 0.92rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          color 0.2s ease,
+          border-color 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .transaction-subtab:hover {
+        transform: translateY(-1px);
+      }
+
+      .transaction-subtab.is-active {
+        border-color: rgba(58, 108, 56, 0.74);
+        background: linear-gradient(
+          135deg,
+          rgba(74, 130, 67, 0.94),
+          rgba(93, 153, 78, 0.94)
+        );
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(47, 88, 44, 0.18);
+      }
+
+      .search-wrap {
+        position: relative;
+        width: 220px;
+      }
+
+      .search-wrap input {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.76rem 2.8rem 0.76rem 1rem;
+        border: 2px solid rgba(77, 129, 78, 0.3);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-900);
+      }
+
+      .search-wrap input::placeholder {
+        color: #7a9377;
+      }
+
+      .search-wrap svg {
+        position: absolute;
+        top: 50%;
+        right: 0.9rem;
+        width: 18px;
+        height: 18px;
+        color: #5d8f63;
+        transform: translateY(-50%);
+      }
+
+      .sort-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 44px;
+        padding: 0.2rem 0.2rem 0.2rem 0.95rem;
+        border: 2px solid rgba(77, 129, 78, 0.3);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--text-700);
+        font-size: 0.86rem;
+        font-weight: 700;
+      }
+
+      .sort-wrap select {
+        min-height: 38px;
+        padding: 0.45rem 2.1rem 0.45rem 0.75rem;
+        border: none;
+        border-radius: 12px;
+        background: rgba(232, 243, 226, 0.88)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235d8f63' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 0.7rem center / 14px;
+        color: var(--text-900);
+        font: inherit;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--green-900);
+        box-shadow: 0 10px 22px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .icon-circle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .admin-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .admin-pill img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        object-fit: cover;
+      }
+
+      .admin-meta {
+        text-align: left;
+        line-height: 1.1;
+      }
+
+      .admin-meta strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .admin-meta span {
+        color: var(--text-700);
+        font-size: 0.83rem;
+      }
+
+      .admin-pill svg {
+        width: 16px;
+        height: 16px;
+        color: var(--text-700);
+      }
+
+      .customer-card {
+        margin-top: 1.2rem;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--surface-strong);
+        border: 1px solid rgba(77, 129, 78, 0.22);
+        box-shadow: var(--shadow);
+      }
+
+      .customer-table-head,
+      .customer-row {
+        display: grid;
+        grid-template-columns:
+          94px minmax(0, 1.05fr) minmax(0, 0.9fr)
+          96px 88px 160px 126px 98px;
+        gap: 1rem;
+        align-items: center;
+      }
+
+      .customer-table-head {
+        padding: 1rem 1.4rem;
+        background: linear-gradient(180deg, var(--green-800), #3d8240);
+        color: rgba(255, 255, 255, 0.92);
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .customer-table-head .head-name {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .customer-table-head svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .customer-list {
+        display: grid;
+      }
+
+      .customer-row {
+        padding: 0.9rem 1.4rem;
+        border-top: 1px solid rgba(77, 129, 78, 0.14);
+      }
+
+      .customer-list .customer-row:nth-child(even) {
+        background: linear-gradient(
+          180deg,
+          rgba(203, 245, 186, 0.8),
+          rgba(199, 242, 182, 0.72)
+        );
+      }
+
+      .customer-cell {
+        min-width: 0;
+      }
+
+      .customer-cell::before {
+        display: none;
+        content: attr(data-label);
+      }
+
+      .customer-profile {
+        display: flex;
+        align-items: center;
+        gap: 0.62rem;
+        min-width: 0;
+      }
+
+      .customer-name {
+        display: inline-block;
+        font-weight: 700;
+        color: #2d3830;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .transaction-date,
+      .transaction-amount {
+        font-weight: 600;
+        color: #334338;
+      }
+
+      .product-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.42rem;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .truncate {
+        display: inline-block;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .product-name {
+        display: -webkit-box;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+      }
+
+      .product-more {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border: 1px solid rgba(77, 129, 78, 0.42);
+        border-radius: 999px;
+        background: rgba(230, 247, 216, 0.82);
+        color: var(--green-800);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .product-more svg {
+        width: 12px;
+        height: 12px;
+      }
+
+      .customer-contact,
+      .payment-wrap {
+        font-weight: 500;
+      }
+
+      .payment-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.36rem;
+        color: #344438;
+      }
+
+      .payment-wrap svg {
+        width: 18px;
+        height: 18px;
+        color: #36c94c;
+        flex-shrink: 0;
+      }
+
+      .customer-address,
+      .detail-value {
+        color: #334338;
+        line-height: 1.45;
+      }
+
+      .status-field {
+        position: relative;
+        display: inline-flex;
+        width: 100%;
+      }
+
+      .status-field.pending {
+        --status-bg: rgba(255, 191, 84, 0.16);
+        --status-border: rgba(255, 172, 45, 0.9);
+        --status-color: #8d5800;
+      }
+
+      .status-field.completed {
+        --status-bg: rgba(117, 213, 124, 0.16);
+        --status-border: rgba(77, 166, 80, 0.72);
+        --status-color: #2d6c2f;
+      }
+
+      .status-select {
+        width: 100%;
+        min-height: 36px;
+        padding: 0.38rem 1.9rem 0.38rem 0.9rem;
+        border: 2px solid var(--status-border);
+        border-radius: 999px;
+        background: var(--status-bg)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%235f685b' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          no-repeat right 0.55rem center / 14px;
+        color: var(--status-color);
+        font-size: 0.94rem;
+        font-weight: 700;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      .status-button {
+        width: 100%;
+        min-height: 36px;
+        padding: 0.38rem 0.9rem;
+        border: 2px solid var(--status-border);
+        border-radius: 999px;
+        background: var(--status-bg);
+        color: var(--status-color);
+        font-size: 0.94rem;
+        font-weight: 700;
+        text-align: center;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      .status-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(46, 82, 43, 0.12);
+      }
+
+      .status-button:disabled {
+        opacity: 1;
+        cursor: default;
+      }
+
+      .customer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.24rem;
+      }
+
+      .action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: none;
+        border-radius: 8px;
+        background: none;
+        cursor: pointer;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .action-btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .action-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .action-btn.view {
+        color: var(--orange);
+      }
+
+      .action-btn.view:hover {
+        background: rgba(255, 155, 28, 0.12);
+      }
+
+      .action-btn.edit {
+        color: #23c03f;
+      }
+
+      .action-btn.edit:hover {
+        background: rgba(35, 192, 63, 0.12);
+      }
+
+      .empty-state {
+        padding: 2.8rem 1.4rem;
+        text-align: center;
+        color: var(--text-700);
+      }
+
+      .modal[hidden] {
+        display: none !important;
+      }
+
+      .modal {
+        position: fixed;
+        inset: 0;
+        z-index: 320;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        background: rgba(26, 38, 24, 0.38);
+      }
+
+      .modal-card {
+        width: min(620px, 100%);
+        border-radius: 18px;
+        background: white;
+        box-shadow: 0 24px 40px rgba(20, 24, 16, 0.18);
+        overflow: hidden;
+      }
+
+      .modal-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.2rem 1.25rem;
+        border-bottom: 1px solid rgba(77, 129, 78, 0.16);
+      }
+
+      .modal-head h2 {
+        font-size: 1.18rem;
+      }
+
+      .modal-head p {
+        margin-top: 0.25rem;
+        color: var(--text-700);
+        font-size: 0.9rem;
+      }
+
+      .close-btn {
+        border: none;
+        background: none;
+        color: var(--text-700);
+        font-size: 1.7rem;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .detail-grid {
+        display: grid;
+        gap: 0.9rem;
+        padding: 1.25rem;
+      }
+
+      .detail-row {
+        padding: 0.95rem 1rem;
+        border-radius: 14px;
+        background: rgba(241, 249, 235, 0.92);
+        border: 1px solid rgba(77, 129, 78, 0.16);
+      }
+
+      .detail-label {
+        display: block;
+        color: var(--text-700);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .detail-value {
+        display: block;
+        margin-top: 0.35rem;
+        font-weight: 600;
+      }
+
+      .detail-products {
+        display: grid;
+        gap: 0.45rem;
+        margin-top: 0.45rem;
+      }
+
+      .detail-products li {
+        margin-left: 1.15rem;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.95rem;
+        padding: 1.25rem;
+      }
+
+      .form-field {
+        display: grid;
+        gap: 0.42rem;
+      }
+
+      .form-field.full {
+        grid-column: 1 / -1;
+      }
+
+      .form-field label {
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .form-field input,
+      .form-field select,
+      .form-field textarea {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.76rem 0.9rem;
+        border: 1px solid rgba(77, 129, 78, 0.24);
+        border-radius: 12px;
+        background: rgba(245, 252, 237, 0.72);
+        color: var(--text-900);
+      }
+
+      .form-field textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.7rem;
+        padding: 0 1.25rem 1.2rem;
+      }
+
+      .ghost-btn,
+      .primary-btn {
+        min-height: 44px;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .ghost-btn {
+        border: 1px solid rgba(77, 129, 78, 0.18);
+        background: rgba(244, 249, 239, 0.82);
+        color: var(--text-900);
+      }
+
+      .primary-btn {
+        border: none;
+        background: var(--green-800);
+        color: white;
+      }
+
+      .modal-status {
+        min-height: 1rem;
+        padding: 0 1.25rem 1rem;
+        color: #b74134;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      @media (max-width: 1180px) {
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .topbar-actions {
+          justify-content: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .customer-table-head,
+        .customer-row {
+          grid-template-columns:
+            94px minmax(0, 1fr) minmax(0, 0.9fr)
+            92px 84px 148px 120px 96px;
+        }
+      }
+
+      @media (max-width: 980px) {
+        .dashboard-shell {
+          grid-template-columns: 1fr;
+          padding: 0 1rem 1rem;
+        }
+
+        .sidebar {
+          position: static;
+          min-height: auto;
+          border-radius: 0 0 24px 24px;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .customer-table-head {
+          display: none;
+        }
+
+        .customer-row {
+          grid-template-columns: 1fr;
+          gap: 0.85rem;
+        }
+
+        .customer-cell {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 1rem;
+        }
+
+        .customer-cell::before {
+          display: inline;
+          color: var(--text-700);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          flex-shrink: 0;
+        }
+
+        .customer-actions {
+          justify-content: flex-start;
+        }
+
+        .search-wrap {
+          width: 100%;
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .brand-mark img {
+          width: min(100%, 140px);
+          height: auto;
+        }
+
+        .topbar-actions {
+          justify-items: stretch;
+        }
+
+        .topbar-account-row,
+        .topbar-controls {
+          width: 100%;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        }
+
+        .admin-pill {
+          width: fit-content;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <a class="brand-mark" href="home.html" aria-label="PlantTrade Home">
+            <img src="images/Admin logo.png" alt="PlantTrade Admin Logo" />
+          </a>
+          <div class="admin-label">Admin Account</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <a class="sidebar-link" href="admin-dashboard.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v6h-7zM4 15h7v3H4z"
+              />
+            </svg>
+            Overview
+          </a>
+          <a class="sidebar-link" href="admin-products.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 6h15l-1.5 9h-12zM6 6L4 3M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z"
+              />
+            </svg>
+            Products
+          </a>
+          <a class="sidebar-link" href="admin-customers.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1"
+              />
+            </svg>
+            Customers
+          </a>
+          <a class="sidebar-link active" href="admin-transactions.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10V5m0 14v-3m9-4a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            Transactions
+          </a>
+          <a class="sidebar-link" href="admin-reports.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 17v-6m4 6V7m4 10V4M5 19h14"
+              />
+            </svg>
+            Reports
+          </a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <h1>Transactions</h1>
+            <p id="transactionCount">0 transactions recorded</p>
+            <div
+              class="transaction-subtabs"
+              id="transactionTabs"
+              aria-label="Transaction subtabs"
+            >
+              <button
+                class="transaction-subtab is-active"
+                type="button"
+                data-tab="pending"
+              >
+                Pending
+              </button>
+              <button
+                class="transaction-subtab"
+                type="button"
+                data-tab="completed"
+              >
+                Completed
+              </button>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="topbar-account-row">
+              <button
+                class="icon-circle"
+                type="button"
+                aria-label="Notifications"
+              >
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z"
+                  />
+                </svg>
+              </button>
+
+              <div class="admin-pill">
+                <img
+                  data-profile-avatar
+                  data-default-src="images/plant1.jpg"
+                  src="images/plant1.jpg"
+                  alt="Admin avatar"
+                />
+                <span class="admin-meta">
+                  <strong>Cayla C.</strong>
+                  <span>Admin</span>
+                </span>
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 9l-7 7-7-7"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <div class="topbar-controls">
+              <div class="search-wrap">
+                <input id="searchInput" type="search" placeholder="Search" />
+                <svg
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-4.35-4.35M10.8 18a7.2 7.2 0 100-14.4 7.2 7.2 0 000 14.4z"
+                  />
+                </svg>
+              </div>
+
+              <label class="sort-wrap" for="sortSelect">
+                <span>Sort</span>
+                <select id="sortSelect" aria-label="Sort transactions table">
+                  <option value="date-desc">Newest first</option>
+                  <option value="date-asc">Oldest first</option>
+                  <option value="name-asc">Customer A-Z</option>
+                  <option value="amount-desc">Amount high-low</option>
+                  <option value="amount-asc">Amount low-high</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </header>
+
+        <section class="customer-card">
+          <div class="customer-table-head">
+            <div class="head-name">
+              <svg
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3M5 11h14M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z"
+                />
+              </svg>
+              <span>Date</span>
+            </div>
+            <div>Customer</div>
+            <div>Product</div>
+            <div>Amount</div>
+            <div>Payment</div>
+            <div>Schedule</div>
+            <div>Status</div>
+            <div></div>
+          </div>
+
+          <div class="customer-list" id="transactionList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="detailModal" hidden>
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+      >
+        <div class="modal-head">
+          <div>
+            <h2 id="modalTitle">Transaction Details</h2>
+            <p id="modalSubtitle">Recorded transaction summary</p>
+          </div>
+          <button
+            class="close-btn"
+            id="modalClose"
+            type="button"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="detail-grid" id="detailGrid"></div>
+
+        <div class="modal-actions">
+          <button class="ghost-btn" id="modalDone" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="editModal" hidden>
+      <div
+        class="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editTitle"
+      >
+        <div class="modal-head">
+          <div>
+            <h2 id="editTitle">Edit Transaction</h2>
+            <p>Update recorded transaction details</p>
+          </div>
+          <button
+            class="close-btn"
+            id="editClose"
+            type="button"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="editForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="editDate">Date</label>
+              <input id="editDate" name="date" type="date" required />
+            </div>
+            <div class="form-field">
+              <label for="editCustomerName">Customer</label>
+              <input
+                id="editCustomerName"
+                name="customerName"
+                type="text"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="editProductName">Primary Product</label>
+              <input
+                id="editProductName"
+                name="productName"
+                type="text"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="editAmount">Amount</label>
+              <input
+                id="editAmount"
+                name="amount"
+                type="number"
+                min="0"
+                step="0.01"
+                required
+              />
+            </div>
+            <div class="form-field">
+              <label for="editPayment">Payment</label>
+              <select id="editPayment" name="payment" required>
+                <option value="COD">COD</option>
+                <option value="COP">COP</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="editStatus">Status</label>
+              <select id="editStatus" name="status" required>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="editContact">Contact No.</label>
+              <input id="editContact" name="contact" type="text" required />
+            </div>
+            <div class="form-field full">
+              <label for="editAddress">Address</label>
+              <textarea id="editAddress" name="address" required></textarea>
+            </div>
+            <div class="form-field full">
+              <label for="editProducts">All Products</label>
+              <textarea
+                id="editProducts"
+                name="allProducts"
+                placeholder="Separate multiple products with commas"
+              ></textarea>
+            </div>
+            <div class="form-field full">
+              <label for="editNote">Notes</label>
+              <textarea id="editNote" name="note"></textarea>
+            </div>
+          </div>
+
+          <div class="modal-status" id="editStatusText"></div>
+
+          <div class="modal-actions">
+            <button class="ghost-btn" id="editCancel" type="button">
+              Cancel
+            </button>
+            <button class="primary-btn" type="submit">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-admin-inbox.js"></script>
+    <script src="shared-invoice-modal.js"></script>
+    <script>
+      const TRANSACTIONS_ENDPOINT = "api/admin-transactions.php";
+      const TRANSACTION_STORAGE_KEY = "plantTradeAdminTransactionData";
+      const SELLER_INFO = {
+        name: "Marga's Garden",
+        addressLines: ["Sitio Mabatano, Purok 7", "Guinobatan, 4503", "Albay"],
+      };
+
+      const transactionCountLabel = document.getElementById("transactionCount");
+      const searchInput = document.getElementById("searchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const transactionTabs = document.getElementById("transactionTabs");
+      const transactionList = document.getElementById("transactionList");
+      const detailModal = document.getElementById("detailModal");
+      const detailGrid = document.getElementById("detailGrid");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSubtitle = document.getElementById("modalSubtitle");
+      const modalClose = document.getElementById("modalClose");
+      const modalDone = document.getElementById("modalDone");
+      const editModal = document.getElementById("editModal");
+      const editForm = document.getElementById("editForm");
+      const editClose = document.getElementById("editClose");
+      const editCancel = document.getElementById("editCancel");
+      const editStatusText = document.getElementById("editStatusText");
+
+      let transactions = [];
+      let editingId = "";
+      let activeTransactionTab = "pending";
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function syncTransactionCache() {
+        localStorage.setItem(
+          TRANSACTION_STORAGE_KEY,
+          JSON.stringify(transactions),
+        );
+        if (window.PlantTradeMessaging) {
+          window.PlantTradeMessaging.notifyDataChanged();
+        }
+      }
+
+      async function loadTransactionsFromServer() {
+        const response = await fetch(TRANSACTIONS_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          !result.success ||
+          !Array.isArray(result.transactions)
+        ) {
+          throw new Error(result.message || "Unable to load transactions.");
+        }
+
+        transactions = result.transactions;
+        syncTransactionCache();
+      }
+
+      async function persistTransactionsChange(action, payload = {}) {
+        const response = await fetch(TRANSACTIONS_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            action,
+            ...payload,
+          }),
+        });
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          !result.success ||
+          !Array.isArray(result.transactions)
+        ) {
+          throw new Error(result.message || "Unable to update transactions.");
+        }
+
+        transactions = result.transactions;
+        syncTransactionCache();
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatPeso(value) {
+        return `\u20B1${Number(value || 0).toFixed(2)}`;
+      }
+
+      function normalizeCurrency(value) {
+        if (typeof value === "number") {
+          return Number.isFinite(value) ? value : 0;
+        }
+
+        const numeric = Number(String(value ?? "").replace(/[^\d.]/g, ""));
+        return Number.isFinite(numeric) ? numeric : 0;
+      }
+
+      function splitVariationLabel(value) {
+        const [type = "", size = ""] = String(value || "")
+          .split(",")
+          .map((part) => part.trim());
+
+        return {
+          type: type || "-",
+          size: size || "-",
+        };
+      }
+
+      function toAddressLines(value) {
+        return String(value || "")
+          .split(",")
+          .map((part) => part.trim())
+          .filter(Boolean);
+      }
+
+      function normalizeTransactionItems(transaction) {
+        if (Array.isArray(transaction.items) && transaction.items.length) {
+          return transaction.items
+            .map((item) => {
+              if (typeof item === "string") {
+                return {
+                  plant: String(item),
+                  name: String(item),
+                  type: "-",
+                  size: "-",
+                  quantity: 1,
+                  unitPrice: 0,
+                  amount: 0,
+                };
+              }
+
+              if (!item || typeof item !== "object") {
+                return null;
+              }
+
+              const variation = splitVariationLabel(item.variation);
+              const quantity = Math.max(
+                1,
+                Number(item.quantity || item.qty || 1),
+              );
+              let unitPrice = normalizeCurrency(
+                item.unitPrice ?? item.price ?? 0,
+              );
+              const explicitAmount = normalizeCurrency(item.amount);
+
+              if (!unitPrice && explicitAmount) {
+                unitPrice = explicitAmount / quantity;
+              }
+
+              return {
+                plant: String(
+                  item.plant ||
+                    item.plantName ||
+                    item.product ||
+                    item.productName ||
+                    "",
+                ).trim(),
+                name: String(
+                  item.name || item.product || item.productName || "",
+                ).trim(),
+                type: String(item.type || variation.type || "-").trim() || "-",
+                size: String(item.size || variation.size || "-").trim() || "-",
+                quantity,
+                unitPrice,
+                amount: explicitAmount || unitPrice * quantity,
+              };
+            })
+            .filter((item) => item && item.name);
+        }
+
+        const products = Array.isArray(transaction.allProducts)
+          ? transaction.allProducts
+          : [transaction.productName];
+
+        return products.filter(Boolean).map((product, index) => ({
+          plant: String(product),
+          name: String(product),
+          type: "-",
+          size: "-",
+          quantity: 1,
+          unitPrice:
+            products.length === 1 && index === 0
+              ? Number(transaction.amount || 0)
+              : 0,
+          amount:
+            products.length === 1 && index === 0
+              ? Number(transaction.amount || 0)
+              : 0,
+        }));
+      }
+
+      function buildTransactionInvoice(transaction) {
+        const items = normalizeTransactionItems(transaction).map((item) => ({
+          ...item,
+        }));
+        const total =
+          Number(transaction.amount || 0) ||
+          items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+        const hasPricing = items.some(
+          (item) =>
+            Number(item.unitPrice || 0) > 0 || Number(item.amount || 0) > 0,
+        );
+
+        if (!hasPricing && items.length === 1 && total > 0) {
+          items[0].unitPrice = total / items[0].quantity;
+          items[0].amount = total;
+        }
+
+        return {
+          invoiceNumber: String(
+            transaction.invoiceNumber ||
+              deriveInvoiceNumber(transaction.id, 1001),
+          ),
+          orderId: transaction.orderId || transaction.id,
+          orderDate: transaction.date,
+          deliveryDate: transaction.deliveryDate || transaction.date,
+          issuedTo: {
+            name: transaction.name || "Customer",
+            addressLines: toAddressLines(transaction.address),
+          },
+          issuedFrom: SELLER_INFO,
+          items,
+          total,
+        };
+      }
+
+      function statusClass(status) {
+        return String(status || "")
+          .toLowerCase()
+          .replace(/\s+/g, "-");
+      }
+
+      const ADMIN_STATUS_OPTIONS = ["Pending", "Completed"];
+
+      function normalizeStatusValue(status) {
+        return String(status || "")
+          .trim()
+          .toLowerCase();
+      }
+
+      function canTransitionTransactionStatus(currentStatus, nextStatus) {
+        const current = normalizeStatusValue(currentStatus);
+        const next = normalizeStatusValue(nextStatus);
+
+        if (!current || !next || current === next) {
+          return true;
+        }
+
+        return current === "pending" && next === "completed";
+      }
+
+      function getTransactionsForTab(items) {
+        if (activeTransactionTab === "pending") {
+          return items.filter(
+            (transaction) =>
+              normalizeStatusValue(transaction.status) === "pending",
+          );
+        }
+
+        return items.filter(
+          (transaction) =>
+            normalizeStatusValue(transaction.status) === "completed",
+        );
+      }
+
+      function isStatusEditable(transaction) {
+        return (
+          activeTransactionTab !== "completed" &&
+          normalizeStatusValue(transaction.status) === "pending"
+        );
+      }
+
+      function getAllowedStatusOptions(currentStatus) {
+        const current = normalizeStatusValue(currentStatus);
+
+        if (current === "completed") {
+          return ["Completed"];
+        }
+
+        if (current !== "pending") {
+          return [currentStatus];
+        }
+
+        return ADMIN_STATUS_OPTIONS.filter((status) =>
+          canTransitionTransactionStatus(currentStatus, status),
+        );
+      }
+
+      function buildStatusOptionsMarkup(currentStatus) {
+        return getAllowedStatusOptions(currentStatus)
+          .map(
+            (status) =>
+              `<option value="${escapeHtml(status)}"${
+                currentStatus === status ? " selected" : ""
+              }>${escapeHtml(status)}</option>`,
+          )
+          .join("");
+      }
+
+      function buildStatusControlMarkup(transaction) {
+        if (isStatusEditable(transaction)) {
+          return `
+            <button class="status-button" type="button" data-action="status" data-id="${escapeHtml(transaction.id)}" data-status="Completed" aria-label="Mark ${escapeHtml(transaction.name)} as completed">
+              ${escapeHtml(transaction.status)}
+            </button>
+          `;
+        }
+
+        return `
+          <button class="status-button" type="button" disabled aria-label="Status for ${escapeHtml(transaction.name)}">
+            ${escapeHtml(transaction.status)}
+          </button>
+        `;
+      }
+
+      function toInputDate(displayDate) {
+        const [month, day, year] = String(displayDate || "").split("/");
+
+        if (!month || !day || !year) {
+          return "";
+        }
+
+        return `${year.padStart(4, "0")}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+      }
+
+      function fromInputDate(inputDate) {
+        const [year, month, day] = String(inputDate || "").split("-");
+
+        if (!year || !month || !day) {
+          return "";
+        }
+
+        return `${month}/${day}/${year}`;
+      }
+
+      function compareText(a, b) {
+        return String(a || "").localeCompare(String(b || ""), undefined, {
+          sensitivity: "base",
+        });
+      }
+
+      function sortTransactions(items) {
+        const sorted = [...items];
+
+        switch (sortSelect?.value || "date-desc") {
+          case "date-asc":
+            sorted.sort((a, b) => compareText(a.date, b.date));
+            break;
+          case "name-asc":
+            sorted.sort((a, b) => compareText(a.name, b.name));
+            break;
+          case "amount-asc":
+            sorted.sort(
+              (a, b) => Number(a.amount || 0) - Number(b.amount || 0),
+            );
+            break;
+          case "amount-desc":
+            sorted.sort(
+              (a, b) => Number(b.amount || 0) - Number(a.amount || 0),
+            );
+            break;
+          case "date-desc":
+          default:
+            sorted.sort((a, b) => compareText(b.date, a.date));
+            break;
+        }
+
+        return sorted;
+      }
+
+      function getFilteredTransactions() {
+        const query = searchInput.value.trim().toLowerCase();
+        const tabTransactions = getTransactionsForTab(transactions);
+        const searched = !query
+          ? tabTransactions
+          : tabTransactions.filter((transaction) =>
+              [
+                transaction.date,
+                transaction.name,
+                transaction.email,
+                transaction.contact,
+                transaction.address,
+                transaction.productName,
+                transaction.amount,
+                transaction.payment,
+                transaction.schedule,
+                transaction.status,
+                ...(transaction.allProducts || []),
+              ].some((value) => String(value).toLowerCase().includes(query)),
+            );
+
+        return sortTransactions(searched);
+      }
+
+      function getPaymentIcon() {
+        return `
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8h13l4 4m0 0-4 4m4-4H9m-3 5H4m4-10H4" />
+          </svg>
+        `;
+      }
+
+      function getProductIndicator() {
+        return `
+          <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="19" cy="12" r="2"></circle>
+          </svg>
+        `;
+      }
+
+      function renderTabs() {
+        transactionTabs.querySelectorAll("[data-tab]").forEach((button) => {
+          button.classList.toggle(
+            "is-active",
+            button.dataset.tab === activeTransactionTab,
+          );
+        });
+      }
+
+      function renderCount() {
+        const total = getTransactionsForTab(transactions).length;
+
+        if (activeTransactionTab === "pending") {
+          transactionCountLabel.textContent = `${total} ${total === 1 ? "pending order" : "pending orders"}`;
+          return;
+        }
+
+        if (activeTransactionTab === "completed") {
+          transactionCountLabel.textContent = `${total} ${total === 1 ? "completed order" : "completed orders"}`;
+          return;
+        }
+
+        transactionCountLabel.textContent = `${total} ${total === 1 ? "completed order" : "completed orders"}`;
+      }
+
+      function renderTransactions() {
+        const visibleTransactions = getFilteredTransactions();
+
+        if (!visibleTransactions.length) {
+          const emptyLabel =
+            activeTransactionTab === "pending" ? "pending" : "completed";
+          transactionList.innerHTML = `<div class="empty-state">No ${emptyLabel} orders.</div>`;
+          return;
+        }
+
+        transactionList.innerHTML = visibleTransactions
+          .map(
+            (transaction) => `
+              <article class="customer-row">
+                <div class="customer-cell transaction-date" data-label="Date">${escapeHtml(transaction.date)}</div>
+                <div class="customer-cell" data-label="Customer">
+                  <div class="customer-profile">
+                    <span class="customer-name truncate">${escapeHtml(transaction.name)}</span>
+                  </div>
+                </div>
+                <div class="customer-cell" data-label="Product">
+                  <div class="product-wrap">
+                    <span class="product-name">${escapeHtml(transaction.productName)}</span>
+                    <button class="product-more" type="button" data-action="products" data-id="${escapeHtml(transaction.id)}" aria-label="View products for ${escapeHtml(transaction.name)}">
+                      ${getProductIndicator()}
+                    </button>
+                  </div>
+                </div>
+                <div class="customer-cell transaction-amount" data-label="Amount">
+                  ${escapeHtml(formatPeso(transaction.amount))}
+                </div>
+                <div class="customer-cell" data-label="Payment">
+                  <span class="payment-wrap">
+                    ${getPaymentIcon()}
+                    <span>${escapeHtml(transaction.payment)}</span>
+                  </span>
+                </div>
+                <div class="customer-cell" data-label="Schedule">
+                  ${escapeHtml(transaction.schedule || "")}
+                </div>
+                <div class="customer-cell" data-label="Status">
+                  <label class="status-field ${escapeHtml(statusClass(transaction.status))}">
+                    ${buildStatusControlMarkup(transaction)}
+                  </label>
+                </div>
+                <div class="customer-cell customer-actions" data-label="Actions">
+                  <button class="action-btn view" type="button" data-action="view" data-id="${escapeHtml(transaction.id)}" aria-label="View ${escapeHtml(transaction.name)} invoice">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6M9 8h6m3 13H6a2 2 0 01-2-2V5a2 2 0 012-2h8l6 6v10a2 2 0 01-2 2z" />
+                    </svg>
+                  </button>
+                </div>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function openDetailModal(transactionId, productsOnly = false) {
+        const transaction = transactions.find(
+          (item) => item.id === transactionId,
+        );
+
+        if (!transaction) {
+          return;
+        }
+
+        modalTitle.textContent = productsOnly
+          ? "Ordered Products"
+          : "Transaction Details";
+        modalSubtitle.textContent = productsOnly
+          ? `${transaction.name} - ${transaction.date}`
+          : `${transaction.name} - ${transaction.status}`;
+
+        detailGrid.innerHTML = `
+          <div class="detail-row">
+            <span class="detail-label">Products</span>
+            <span class="detail-value">
+              <ul class="detail-products">
+                ${(transaction.allProducts || [transaction.productName])
+                  .map((product) => `<li>${escapeHtml(product)}</li>`)
+                  .join("")}
+              </ul>
+            </span>
+          </div>
+          ${
+            productsOnly
+              ? ""
+              : `
+          <div class="detail-row">
+            <span class="detail-label">Date</span>
+            <span class="detail-value">${escapeHtml(transaction.date)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Customer</span>
+            <span class="detail-value">${escapeHtml(transaction.name)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Contact No.</span>
+            <span class="detail-value">${escapeHtml(transaction.contact)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Address</span>
+            <span class="detail-value">${escapeHtml(transaction.address)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Payment</span>
+            <span class="detail-value">${escapeHtml(transaction.payment)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Schedule</span>
+            <span class="detail-value">${escapeHtml(transaction.schedule || "")}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Amount</span>
+            <span class="detail-value">${escapeHtml(formatPeso(transaction.amount))}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-value">${escapeHtml(transaction.status)}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Notes</span>
+            <span class="detail-value">${escapeHtml(transaction.note || "No notes recorded.")}</span>
+          </div>`
+          }
+        `;
+
+        detailModal.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        detailModal.hidden = true;
+        document.body.style.overflow = editModal.hidden ? "" : "hidden";
+      }
+
+      function openEditModal(transactionId) {
+        const transaction = transactions.find(
+          (item) => item.id === transactionId,
+        );
+
+        if (!transaction) {
+          return;
+        }
+
+        editingId = transactionId;
+        editForm.elements.status.innerHTML = buildStatusOptionsMarkup(
+          transaction.status,
+        );
+        editForm.elements.status.disabled = transaction.status === "Completed";
+        editForm.elements.date.value = toInputDate(transaction.date);
+        editForm.elements.customerName.value = transaction.name;
+        editForm.elements.productName.value = transaction.productName;
+        editForm.elements.amount.value = String(transaction.amount);
+        editForm.elements.payment.value = transaction.payment;
+        editForm.elements.status.value = transaction.status;
+        editForm.elements.contact.value = transaction.contact;
+        editForm.elements.address.value = transaction.address;
+        editForm.elements.allProducts.value = (
+          transaction.allProducts || []
+        ).join(", ");
+        editForm.elements.note.value = transaction.note;
+        editStatusText.textContent = "";
+        editModal.hidden = false;
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeEditModal() {
+        editModal.hidden = true;
+        editForm.reset();
+        editStatusText.textContent = "";
+        editingId = "";
+        document.body.style.overflow = detailModal.hidden ? "" : "hidden";
+      }
+
+      async function showTransactionNotice(
+        message,
+        title = "Notice",
+        tone = "warning",
+      ) {
+        if (window.PlantTradePopup) {
+          await window.PlantTradePopup.notice(message, {
+            title,
+            tone,
+            confirmText: "Close",
+          });
+          return;
+        }
+
+        window.alert(message);
+      }
+
+      async function updateStatus(transactionId, nextStatus) {
+        const transaction = transactions.find(
+          (item) => item.id === transactionId,
+        );
+        if (!transaction) {
+          return;
+        }
+
+        await persistTransactionsChange("update_status", {
+          dbId: Number(transaction.dbId || 0),
+          status: nextStatus,
+        });
+        renderPage();
+      }
+
+      function validateEdit(values) {
+        if (!values.date) {
+          return "Date is required.";
+        }
+
+        if (!values.name) {
+          return "Customer is required.";
+        }
+
+        if (!values.productName) {
+          return "Primary product is required.";
+        }
+
+        if (!Number.isFinite(values.amount) || values.amount < 0) {
+          return "Amount must be 0 or higher.";
+        }
+
+        if (!values.contact) {
+          return "Contact number is required.";
+        }
+
+        if (!values.address) {
+          return "Address is required.";
+        }
+
+        return "";
+      }
+
+      function readEditValues() {
+        const formData = new FormData(editForm);
+
+        return {
+          date: fromInputDate(String(formData.get("date") || "")),
+          name: String(formData.get("customerName") || "").trim(),
+          productName: String(formData.get("productName") || "").trim(),
+          amount: Number(formData.get("amount")),
+          payment: String(formData.get("payment") || "COD").trim(),
+          status: String(formData.get("status") || "Pending").trim(),
+          contact: String(formData.get("contact") || "").trim(),
+          address: String(formData.get("address") || "").trim(),
+          allProducts: String(formData.get("allProducts") || "")
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean),
+          note: String(formData.get("note") || "").trim(),
+        };
+      }
+
+      function renderPage() {
+        renderTabs();
+        renderCount();
+        renderTransactions();
+      }
+
+      searchInput.addEventListener("input", renderTransactions);
+      sortSelect.addEventListener("change", renderTransactions);
+      transactionTabs.addEventListener("click", (event) => {
+        const tabButton = event.target.closest("[data-tab]");
+
+        if (!tabButton || tabButton.dataset.tab === activeTransactionTab) {
+          return;
+        }
+
+        activeTransactionTab = tabButton.dataset.tab;
+        renderPage();
+      });
+
+      transactionList.addEventListener("click", async (event) => {
+        const actionButton = event.target.closest("[data-action]");
+
+        if (!actionButton) {
+          return;
+        }
+
+        if (actionButton.dataset.action === "status") {
+          try {
+            await updateStatus(
+              actionButton.dataset.id,
+              actionButton.dataset.status || "Completed",
+            );
+          } catch (error) {
+            await showTransactionNotice(
+              error.message || "Unable to update transaction status.",
+              "Status Update Failed",
+              "warning",
+            );
+            renderPage();
+          }
+          return;
+        }
+
+        const { action, id } = actionButton.dataset;
+
+        if (action === "view") {
+          const transaction = transactions.find((item) => item.id === id);
+
+          if (!transaction) {
+            return;
+          }
+
+          window.PlantTradeInvoiceModal.open(
+            buildTransactionInvoice(transaction),
+          );
+          return;
+        }
+
+        if (action === "products") {
+          openDetailModal(id, true);
+          return;
+        }
+      });
+
+      editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const values = readEditValues();
+        const errorMessage = validateEdit(values);
+
+        if (errorMessage) {
+          editStatusText.textContent = errorMessage;
+          return;
+        }
+
+        const transaction = transactions.find((item) => item.id === editingId);
+        if (!transaction) {
+          editStatusText.textContent = "Transaction not found.";
+          return;
+        }
+
+        try {
+          await persistTransactionsChange("edit", {
+            dbId: Number(transaction.dbId || 0),
+            ...values,
+          });
+          closeEditModal();
+          renderPage();
+        } catch (error) {
+          editStatusText.textContent =
+            error.message || "Unable to save transaction changes.";
+        }
+      });
+
+      modalClose.addEventListener("click", closeModal);
+      modalDone.addEventListener("click", closeModal);
+      editClose.addEventListener("click", closeEditModal);
+      editCancel.addEventListener("click", closeEditModal);
+
+      detailModal.addEventListener("click", (event) => {
+        if (event.target === detailModal) {
+          closeModal();
+        }
+      });
+
+      editModal.addEventListener("click", (event) => {
+        if (event.target === editModal) {
+          closeEditModal();
+        }
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !detailModal.hidden) {
+          closeModal();
+        }
+
+        if (event.key === "Escape" && !editModal.hidden) {
+          closeEditModal();
+        }
+      });
+
+      async function initAdminTransactions() {
+        try {
+          await loadTransactionsFromServer();
+          renderPage();
+        } catch (error) {
+          transactionCountLabel.textContent = "Transactions unavailable";
+          transactionList.innerHTML = `<div class="empty-state">${escapeHtml(error.message || "Unable to load transaction data.")}</div>`;
+        }
+      }
+
+      initAdminTransactions();
+    </script>
+    <script src="shared-feedback-popup.js"></script>
+  </body>
+</html>

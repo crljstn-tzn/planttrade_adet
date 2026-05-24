@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PlantTrade - Admin Reports</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Mirza:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="shared-admin-inbox.css" />
+    <script src="shared-admin-auth.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      :root {
+        --green-900: #24512e;
+        --green-800: #2f6a38;
+        --green-700: #4c8b54;
+        --green-600: #56b467;
+        --green-500: #86c087;
+        --green-200: #d8f0c9;
+        --green-100: #eaf8dd;
+        --cream-50: #f8f9dc;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-strong: #ffffff;
+        --text-900: #254129;
+        --text-700: #59725e;
+        --line: rgba(61, 103, 66, 0.18);
+        --shadow: 0 20px 38px rgba(36, 62, 31, 0.12);
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: "DM Sans", sans-serif;
+        color: var(--text-900);
+        background:
+          radial-gradient(circle at top right, rgba(203, 239, 184, 0.9), transparent 30%),
+          linear-gradient(180deg, #eff8da 0%, #f9f8dc 100%);
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .dashboard-shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.4rem;
+        padding: 0 1.25rem 1.25rem 0;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        min-height: calc(100vh - 1.25rem);
+        padding: 1.45rem 1.1rem;
+        border-radius: 0 0 26px 0;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(232, 246, 214, 0.92) 24%, rgba(49, 103, 58, 0.96) 100%);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        inset: auto -10% -18% -10%;
+        height: 240px;
+        background: radial-gradient(circle, rgba(171, 219, 158, 0.16), transparent 65%);
+        pointer-events: none;
+      }
+
+      .sidebar-brand {
+        padding: 0.95rem 0.9rem 1.1rem;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      }
+
+      .brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        text-decoration: none;
+      }
+
+      .brand-mark img {
+        width: min(100%, 170px);
+        height: auto;
+        display: block;
+      }
+
+      .admin-label {
+        margin-top: 1rem;
+        color: var(--green-800);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+      }
+
+      .sidebar-nav {
+        display: grid;
+        gap: 0.55rem;
+        margin-top: 2rem;
+      }
+
+      .sidebar-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.9rem;
+        min-height: 50px;
+        padding: 0.85rem 1rem;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--green-900);
+        text-decoration: none;
+        font-size: 0.98rem;
+        font-weight: 700;
+        transition: background 0.2s ease, transform 0.2s ease, color 0.2s ease;
+      }
+
+      .sidebar-link svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-link:hover {
+        transform: translateX(2px);
+      }
+
+      .sidebar-link.active {
+        background: var(--green-800);
+        color: white;
+        box-shadow: 0 10px 20px rgba(31, 66, 39, 0.18);
+      }
+
+      .dashboard-main {
+        padding: 1.45rem 0 1.2rem;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .topbar h1 {
+        font-size: clamp(2rem, 3vw, 2.5rem);
+        line-height: 1;
+      }
+
+      .topbar p {
+        margin-top: 0.45rem;
+        color: var(--text-700);
+        font-size: 1rem;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.86);
+        color: var(--green-900);
+        box-shadow: 0 10px 22px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .icon-circle svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .admin-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 0.85rem 0.45rem 0.45rem;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 10px 24px rgba(44, 74, 37, 0.08);
+        cursor: pointer;
+      }
+
+      .admin-pill img {
+        width: 42px;
+        height: 42px;
+        border-radius: 999px;
+        object-fit: cover;
+      }
+
+      .admin-meta {
+        text-align: left;
+        line-height: 1.1;
+      }
+
+      .admin-meta strong {
+        display: block;
+        font-size: 1rem;
+      }
+
+      .admin-meta span {
+        color: var(--text-700);
+        font-size: 0.83rem;
+      }
+
+      .admin-pill svg {
+        width: 16px;
+        height: 16px;
+        color: var(--text-700);
+      }
+
+      .reports-grid {
+        display: grid;
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 1rem;
+        margin-top: 2rem;
+      }
+
+      .stats-grid {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 0.95rem;
+        padding: 1.2rem 1.3rem;
+        border-radius: 18px;
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255, 255, 255, 0.62);
+      }
+
+      .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(224, 246, 199, 0.92), rgba(198, 232, 170, 0.9));
+        color: var(--green-900);
+        flex-shrink: 0;
+      }
+
+      .stat-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .stat-copy {
+        min-width: 0;
+      }
+
+      .stat-copy p {
+        color: var(--text-700);
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .stat-copy strong {
+        display: block;
+        margin-top: 0.18rem;
+        font-size: 2rem;
+        line-height: 1;
+      }
+
+      .stat-delta {
+        margin-top: 0.35rem;
+        color: #42a552;
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .panel {
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid rgba(67, 111, 69, 0.22);
+        box-shadow: var(--shadow);
+      }
+
+      .revenue-card {
+        padding: 1rem 1.2rem 1.15rem;
+      }
+
+      .chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .eyebrow {
+        color: var(--green-700);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .chart-value {
+        margin-top: 0.22rem;
+        color: var(--green-800);
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .trend-mark {
+        width: 72px;
+        height: 42px;
+      }
+
+      .chart-shell {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 0.7rem;
+        margin-top: 1rem;
+      }
+
+      .axis-y {
+        display: grid;
+        grid-template-rows: repeat(5, 1fr);
+        color: var(--text-700);
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .axis-y span {
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+      }
+
+      .chart-stage {
+        position: relative;
+        height: 270px;
+        border-radius: 16px;
+        overflow: hidden;
+        background:
+          linear-gradient(180deg, rgba(210, 244, 196, 0.86) 0%, rgba(241, 251, 232, 0.94) 100%),
+          repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent 53px,
+            rgba(81, 122, 72, 0.11) 53px,
+            rgba(81, 122, 72, 0.11) 54px
+          );
+        border: 1px solid rgba(103, 149, 90, 0.28);
+      }
+
+      .chart-stage svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .chart-label {
+        position: absolute;
+        top: 20%;
+        left: 66%;
+        color: var(--green-900);
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .axis-x {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.55rem;
+        margin-left: 52px;
+        color: #4b6150;
+        font-size: 0.76rem;
+        font-weight: 700;
+      }
+
+      .report-section {
+        margin-top: 1.8rem;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+      }
+
+      .section-head h2 {
+        font-size: clamp(1.4rem, 2.6vw, 2rem);
+        letter-spacing: 0.32em;
+        text-transform: uppercase;
+      }
+
+      .section-head svg {
+        width: 34px;
+        height: 34px;
+        color: #ffb12d;
+      }
+
+      .bar-card {
+        padding: 1.2rem 1.3rem 1.35rem;
+      }
+
+      .bar-shell {
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr);
+        gap: 0.8rem;
+      }
+
+      .bar-stage {
+        display: grid;
+        grid-template-columns: repeat(15, minmax(0, 1fr));
+        align-items: end;
+        gap: 0.2rem;
+        min-height: 300px;
+        width: 100%;
+        padding: 1rem 0.45rem 0.5rem;
+        border-radius: 18px;
+        border: 1px solid rgba(103, 149, 90, 0.24);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 250, 231, 0.88) 100%),
+          repeating-linear-gradient(
+            to bottom,
+            transparent,
+            transparent 49px,
+            rgba(81, 122, 72, 0.1) 49px,
+            rgba(81, 122, 72, 0.1) 50px
+          );
+        overflow: hidden;
+      }
+
+      .bar-item {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.35rem;
+        min-width: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .bar-value {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        height: 1.4rem;
+        color: var(--green-800);
+        font-size: 0.66rem;
+        line-height: 1.05;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .bar-column {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        width: 100%;
+        height: 220px;
+        flex: 0 0 220px;
+      }
+
+      .bar-fill {
+        width: min(100%, 24px);
+        border-radius: 6px 6px 0 0;
+        background: linear-gradient(180deg, #2fe084 0%, #19c08a 42%, #0aa57d 100%);
+        box-shadow:
+          inset 0 -12px 24px rgba(17, 119, 91, 0.22),
+          0 12px 20px rgba(16, 138, 92, 0.14);
+      }
+
+      .bar-name {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        height: 1.35rem;
+        color: #45584a;
+        font-size: 0.6rem;
+        line-height: 1.1;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      @media (max-width: 1180px) {
+        .dashboard-shell {
+          grid-template-columns: 240px minmax(0, 1fr);
+        }
+
+        .reports-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .dashboard-shell {
+          grid-template-columns: 1fr;
+          padding: 0 1rem 1rem;
+        }
+
+        .sidebar {
+          position: static;
+          min-height: 0;
+          border-radius: 0 0 24px 24px;
+        }
+
+        .sidebar-nav {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .topbar-actions {
+          justify-content: space-between;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .sidebar-nav {
+          grid-template-columns: 1fr;
+        }
+
+        .brand-mark img {
+          width: min(100%, 140px);
+          height: auto;
+        }
+
+        .chart-shell,
+        .bar-shell {
+          grid-template-columns: 1fr;
+        }
+
+        .axis-x {
+          margin-left: 0;
+        }
+
+        .axis-y {
+          grid-template-columns: repeat(5, 1fr);
+          grid-template-rows: none;
+          order: 2;
+        }
+
+        .axis-y span {
+          justify-content: flex-start;
+        }
+
+        .bar-stage {
+          padding-left: 0.8rem;
+          padding-right: 0.8rem;
+        }
+
+        .section-head {
+          justify-content: flex-start;
+        }
+
+        .section-head h2 {
+          letter-spacing: 0.14em;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <a class="brand-mark" href="home.html" aria-label="PlantTrade Home">
+            <img src="images/Admin logo.png" alt="PlantTrade Admin Logo" />
+          </a>
+          <div class="admin-label">Admin Account</div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Admin sections">
+          <a class="sidebar-link" href="admin-dashboard.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h7v7H4zM13 6h7v4h-7zM13 12h7v6h-7zM4 15h7v3H4z" />
+            </svg>
+            Overview
+          </a>
+          <a class="sidebar-link" href="admin-products.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 6h15l-1.5 9h-12zM6 6L4 3M9 21a1 1 0 100-2 1 1 0 000 2zM18 21a1 1 0 100-2 1 1 0 000 2z" />
+            </svg>
+            Products
+          </a>
+          <a class="sidebar-link" href="admin-customers.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5V4H2v16h5M9 9a3 3 0 116 0 3 3 0 01-6 0zm8 11v-1a4 4 0 00-4-4H11a4 4 0 00-4 4v1" />
+            </svg>
+            Customers
+          </a>
+          <a class="sidebar-link" href="admin-transactions.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-10V5m0 14v-3m9-4a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Transactions
+          </a>
+          <a class="sidebar-link active" href="admin-reports.html">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-6m4 6V7m4 10V4M5 19h14" />
+            </svg>
+            Reports
+          </a>
+        </nav>
+      </aside>
+
+      <main class="dashboard-main">
+        <header class="topbar">
+          <div>
+            <h1>Report</h1>
+            <p>Analytics and insights for your business</p>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="icon-circle" type="button" aria-label="Notifications">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0h6z" />
+              </svg>
+            </button>
+
+            <button class="admin-pill" type="button">
+              <img
+                data-profile-avatar
+                data-default-src="images/plant1.jpg"
+                src="images/plant1.jpg"
+                alt="Admin avatar"
+              />
+              <span class="admin-meta">
+                <strong>Cayla C.</strong>
+                <span>Admin</span>
+              </span>
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <section class="reports-grid">
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m0 0H9m6 0v6M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div class="stat-copy">
+                <p>Total Orders in 6 Months</p>
+                <strong data-stat-value="sales">0</strong>
+                <div class="stat-delta" data-stat-delta="sales">0% vs previous 6 months</div>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 11V5m4 12V9m4 8V4M3 20h18M7 17v-4" />
+                </svg>
+              </div>
+              <div class="stat-copy">
+                <p>Total Revenue in 6 Months</p>
+                <strong data-stat-value="revenue">&#8369;0.00</strong>
+                <div class="stat-delta" data-stat-delta="revenue">0% vs previous 6 months</div>
+              </div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 .895-4 2s1.79 2 4 2 4 .895 4 2-1.79 2-4 2m0-10V5m0 14v-2m9-5a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div class="stat-copy">
+                <p>Total Profit in 6 Months</p>
+                <strong data-stat-value="profit">&#8369;0.00</strong>
+                <div class="stat-delta" data-stat-delta="profit">0% vs previous 6 months</div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel revenue-card">
+            <div class="chart-head">
+              <div>
+                <div class="eyebrow">Total Revenue for 6 months</div>
+                <div class="chart-value">&#8369;8,500</div>
+              </div>
+
+              <svg class="trend-mark" viewBox="0 0 72 42" aria-hidden="true">
+                <path
+                  d="M8 31c7 0 11-8 17-8 5 0 8 6 13 6 8 0 10-18 20-18"
+                  fill="none"
+                  stroke="#56b467"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="4"
+                />
+                <path d="M49 5h13v13" fill="none" stroke="#56b467" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" />
+                <rect x="45" y="28" width="7" height="7" fill="#ffc942" rx="1.5" />
+                <rect x="56" y="24" width="7" height="11" fill="#ffb230" rx="1.5" />
+                <rect x="67" y="18" width="5" height="17" fill="#ff9f1c" rx="1.5" />
+              </svg>
+            </div>
+
+            <div class="chart-shell">
+              <div class="axis-y">
+                <span>20000</span>
+                <span>15000</span>
+                <span>10000</span>
+                <span>5000</span>
+                <span>0</span>
+              </div>
+
+              <div>
+                <div class="chart-stage">
+                  <svg viewBox="0 0 600 270" preserveAspectRatio="none" aria-hidden="true">
+                    <polyline
+                      fill="rgba(77, 190, 110, 0.14)"
+                      stroke="none"
+                      points="0,270 0,220 70,145 150,205 250,120 340,165 430,52 505,146 600,95 600,270"
+                    />
+                    <polyline
+                      fill="none"
+                      stroke="#39c445"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="5"
+                      points="0,220 70,145 150,205 250,120 340,165 430,52 505,146 600,95"
+                    />
+                    <circle cx="430" cy="52" r="7" fill="#ffffff" stroke="#39c445" stroke-width="4" />
+                    <line x1="0" y1="70" x2="600" y2="70" stroke="#1f5c30" stroke-dasharray="6 7" stroke-width="2" opacity="0.5" />
+                  </svg>
+                  <div class="chart-label">15k</div>
+                </div>
+
+                <div class="axis-x">
+                  <span>Jan</span>
+                  <span>Feb</span>
+                  <span>Mar</span>
+                  <span>Apr</span>
+                  <span>May</span>
+                  <span>Jun</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="report-section">
+          <div class="section-head">
+            <h2>Top Varieties by Revenue</h2>
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19h16M7 15l3-4 3 2 4-7m0 0h-4m4 0v4" />
+            </svg>
+          </div>
+
+          <article class="panel bar-card">
+            <div class="bar-shell">
+              <div class="axis-y">
+                <span>10000</span>
+                <span>8000</span>
+                <span>6000</span>
+                <span>4000</span>
+                <span>0</span>
+              </div>
+
+              <div>
+                <div class="bar-stage" role="img" aria-label="Bar chart of top varieties by revenue">
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;1.2k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 24%"></div></div>
+                    <div class="bar-name">Banana</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;2.1k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 21%"></div></div>
+                    <div class="bar-name">Guyabano</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;3.8k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 38%"></div></div>
+                    <div class="bar-name">Mahogany</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;4.2k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 42%"></div></div>
+                    <div class="bar-name">Avocado</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;4.9k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 49%"></div></div>
+                    <div class="bar-name">Calamansi</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;5.6k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 56%"></div></div>
+                    <div class="bar-name">Coconut</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;6.4k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 64%"></div></div>
+                    <div class="bar-name">Lemon</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;7.8k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 78%"></div></div>
+                    <div class="bar-name">Rambutan</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;8.6k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 86%"></div></div>
+                    <div class="bar-name">Chico</div>
+                  </div>
+                  <div class="bar-item">
+                    <div class="bar-value">&#8369;10k</div>
+                    <div class="bar-column"><div class="bar-fill" style="height: 100%"></div></div>
+                    <div class="bar-name">Mango</div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <script src="shared-profile-avatar.js"></script>
+    <script src="shared-messaging.js"></script>
+    <script src="shared-admin-inbox.js"></script>
+    <script>
+      const OVERVIEW_ENDPOINT = "api/admin-overview.php";
+
+      function formatPeso(value) {
+        return new Intl.NumberFormat("en-PH", {
+          style: "currency",
+          currency: "PHP",
+          minimumFractionDigits: 2,
+        }).format(Number(value || 0));
+      }
+
+      function formatPesoCompact(value) {
+        const amount = Number(value || 0);
+        if (amount >= 1000) {
+          return `\u20B1${(amount / 1000).toFixed(amount >= 10000 ? 0 : 1)}k`;
+        }
+        return `\u20B1${amount.toFixed(0)}`;
+      }
+
+      function formatPercentDelta(value) {
+        const numeric = Number(value || 0);
+        const safeValue = Number.isFinite(numeric) ? numeric : 0;
+        const sign = safeValue > 0 ? "+" : "";
+        return `${sign}${safeValue.toFixed(1)}% vs previous 6 months`;
+      }
+
+      function getRoundedAxisStep(maxValue, segments = 4) {
+        const safeMax = Math.max(0, Number(maxValue || 0));
+        if (safeMax === 0) {
+          return 1;
+        }
+
+        const roughStep = safeMax / segments;
+        const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+        const normalized = roughStep / magnitude;
+
+        if (normalized <= 1) return magnitude;
+        if (normalized <= 2) return 2 * magnitude;
+        if (normalized <= 5) return 5 * magnitude;
+        return 10 * magnitude;
+      }
+
+      function getAxisScale(maxValue, segments = 4) {
+        const step = getRoundedAxisStep(maxValue, segments);
+        return {
+          step,
+          max: step * segments,
+          ticks: Array.from({ length: segments + 1 }, (_, index) => step * (segments - index)),
+        };
+      }
+
+      function getCompactBarScale(maxValue, segments = 4) {
+        const safeMax = Math.max(0, Number(maxValue || 0));
+        if (safeMax === 0) {
+          return getAxisScale(0, segments);
+        }
+
+        const paddedMax = safeMax * 1.08;
+        const roughStep = paddedMax / segments;
+        const magnitude = 10 ** Math.floor(Math.log10(Math.max(roughStep, 1)));
+        const normalized = roughStep / magnitude;
+
+        let stepMultiplier = 1;
+        if (normalized > 1) stepMultiplier = 1.25;
+        if (normalized > 1.25) stepMultiplier = 1.5;
+        if (normalized > 1.5) stepMultiplier = 2;
+        if (normalized > 2) stepMultiplier = 2.5;
+        if (normalized > 2.5) stepMultiplier = 3;
+        if (normalized > 3) stepMultiplier = 4;
+        if (normalized > 4) stepMultiplier = 5;
+        if (normalized > 5) stepMultiplier = 7.5;
+        if (normalized > 7.5) stepMultiplier = 10;
+
+        const step = stepMultiplier * magnitude;
+        return {
+          step,
+          max: step * segments,
+          ticks: Array.from({ length: segments + 1 }, (_, index) => step * (segments - index)),
+        };
+      }
+
+      function renderAxisLabels(nodes, ticks) {
+        nodes.forEach((node, index) => {
+          node.textContent = String(Math.round(ticks[index] || 0));
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      async function loadOverview() {
+        const response = await fetch(OVERVIEW_ENDPOINT, {
+          headers: { Accept: "application/json" },
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.overview) {
+          throw new Error(result.message || "Unable to load report data.");
+        }
+
+        return result.overview;
+      }
+
+      function renderReports(overview) {
+        const salesValue = document.querySelector('[data-stat-value="sales"]');
+        const revenueStatValue = document.querySelector('[data-stat-value="revenue"]');
+        const profitValue = document.querySelector('[data-stat-value="profit"]');
+        const salesDelta = document.querySelector('[data-stat-delta="sales"]');
+        const revenueDelta = document.querySelector('[data-stat-delta="revenue"]');
+        const profitDelta = document.querySelector('[data-stat-delta="profit"]');
+        const revenueCard = document.querySelector(".revenue-card");
+        const revenueValue = revenueCard.querySelector(".chart-value");
+        const reportSection = document.querySelector(".report-section");
+        const monthlyRevenue = Array.isArray(overview.monthlyRevenue) ? overview.monthlyRevenue : [];
+        const topProducts = Array.isArray(overview.topProducts) ? overview.topProducts : [];
+        const sixMonthRevenueTotal = monthlyRevenue.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
+        const maxRevenue = Math.max(0, ...monthlyRevenue.map((item) => Number(item.revenue || 0)));
+        const maxProductRevenue = Math.max(0, ...topProducts.map((item) => Number(item.revenue || 0)));
+        const revenueScale = getAxisScale(maxRevenue);
+        const productScale = getCompactBarScale(maxProductRevenue);
+
+        if (salesValue) {
+          salesValue.textContent = String(overview.totalSalesSixMonths || 0);
+        }
+
+        if (revenueStatValue) {
+          revenueStatValue.textContent = formatPeso(overview.totalRevenueSixMonths || 0);
+        }
+
+        if (profitValue) {
+          profitValue.textContent = formatPeso(overview.totalProfitSixMonths || 0);
+        }
+
+        if (salesDelta) {
+          salesDelta.textContent = formatPercentDelta(overview.kpiComparisons?.salesVsPreviousSixMonthsPercent);
+        }
+
+        if (revenueDelta) {
+          revenueDelta.textContent = formatPercentDelta(overview.kpiComparisons?.revenueVsPreviousSixMonthsPercent);
+        }
+
+        if (profitDelta) {
+          profitDelta.textContent = formatPercentDelta(overview.kpiComparisons?.profitVsPreviousSixMonthsPercent);
+        }
+
+        if (revenueValue) {
+          revenueValue.textContent = formatPeso(sixMonthRevenueTotal);
+        }
+
+        const axisY = revenueCard.querySelectorAll(".axis-y span");
+        renderAxisLabels(axisY, revenueScale.ticks);
+
+        const points = monthlyRevenue
+          .map((item, index) => {
+            const x = monthlyRevenue.length > 1 ? (600 / (monthlyRevenue.length - 1)) * index : 300;
+            const y = 220 - (Number(item.revenue || 0) / revenueScale.max) * 168;
+            return `${x},${y.toFixed(2)}`;
+          })
+          .join(" ");
+
+        const areaPoints = `0,220 ${points} 600,220`;
+        revenueCard.querySelector(".chart-stage svg").innerHTML = `
+          <polyline fill="rgba(77, 190, 110, 0.14)" stroke="none" points="${areaPoints}" />
+          <polyline fill="none" stroke="#39c445" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" points="${points}" />
+        `;
+        revenueCard.querySelector(".axis-x").innerHTML = monthlyRevenue
+          .map((item) => `<span>${escapeHtml(item.label || "")}</span>`)
+          .join("");
+        const chartLabel = revenueCard.querySelector(".chart-label");
+        if (chartLabel) {
+          chartLabel.textContent = formatPesoCompact(sixMonthRevenueTotal);
+        }
+
+        const productAxisY = reportSection.querySelectorAll(".axis-y span");
+        renderAxisLabels(productAxisY, productScale.ticks);
+
+        reportSection.querySelector(".bar-stage").innerHTML = topProducts
+          .map((item) => {
+            const rawHeight = productScale.max > 0 ? (Number(item.revenue || 0) / productScale.max) * 100 : 0;
+            const height = Math.max(8, Math.round(rawHeight));
+            return `
+              <div class="bar-item">
+                <div class="bar-value">${escapeHtml(formatPesoCompact(item.revenue || 0))}</div>
+                <div class="bar-column"><div class="bar-fill" style="height: ${height}%"></div></div>
+                <div class="bar-name" title="${escapeHtml(item.name || "Plant Item")}">${escapeHtml(item.name || "Plant Item")}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      async function initReports() {
+        try {
+          const overview = await loadOverview();
+          renderReports(overview);
+        } catch (error) {
+          const reportSection = document.querySelector(".report-section");
+          if (reportSection) {
+            reportSection.insertAdjacentHTML(
+              "beforeend",
+              `<div class="empty-state">${escapeHtml(error.message || "Unable to load report data.")}</div>`,
+            );
+          }
+        }
+      }
+
+      initReports();
+    </script>
+  </body>
+</html>
